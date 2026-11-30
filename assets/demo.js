@@ -18,6 +18,10 @@
       notDenied: "Not denied.",
       limit: (s) => `One try every 10 s per visitor. Ready again in ${s} s.`,
       failed: "That try didn't run (server error). Every hook's deny test also runs in CI on every push.",
+      notEnforcing: "speculor is not enforcing on this server right now (it may be rehearsing), so tries are off. The reading above shows its mode.",
+      repeat: "Same attempt within the last 10 seconds: speculor counts repeats in the kernel and reports them together. Its line:",
+      notSpeculor: "The kernel refused, but speculor wrote no line for it: something else on this server refused it (on Ubuntu 24.04, AppArmor restricts user namespaces).",
+      skipped: (m) => `Not run: ${m}.`,
       modes: { enforcing: "enforcing", observing: "rehearsing", "learning only": "learning" },
       modeNotes: { enforcing: "cuts are denied", observing: "would-be denials are logged, not denied", "learning only": "watching; nothing denied" },
       hooksNote: (t) => `tier ${t}`,
@@ -39,6 +43,10 @@
       notDenied: "Não negado.",
       limit: (s) => `Uma tentativa a cada 10 s por visitante. Liberado de novo em ${s} s.`,
       failed: "A tentativa não rodou (erro no servidor). O teste de negação de cada hook também roda no CI a cada push.",
+      notEnforcing: "O speculor não está aplicando neste servidor agora (pode estar ensaiando), então as tentativas estão desligadas. A leitura acima mostra o modo.",
+      repeat: "A mesma tentativa nos últimos 10 segundos: o speculor conta as repetições no kernel e as informa juntas. A linha dele:",
+      notSpeculor: "O kernel recusou, mas o speculor não escreveu linha para isso: outra coisa neste servidor recusou (no Ubuntu 24.04, o AppArmor restringe user namespaces).",
+      skipped: (m) => `Não rodou: ${m}.`,
       modes: { enforcing: "aplicando", observing: "ensaiando", "learning only": "aprendendo" },
       modeNotes: { enforcing: "os cortes são negados", observing: "o que seria negado é registrado, não negado", "learning only": "observando; nada é negado" },
       hooksNote: (t) => `degrau ${t}`,
@@ -190,15 +198,20 @@
             out.textContent = S.limit(s);
             return;
           }
+          if (r.status === 409) { out.className = "result t-warn"; out.textContent = S.notEnforcing; return; }
           if (r.status !== 200) throw new Error(String(r.status));
           const res = r.body;
           out.textContent = "";
           const head = document.createElement("div");
-          if (res.denied) { head.className = "t-crit"; head.textContent = S.denied(res.errno, res.message, res.ms); }
+          const note = (text) => { const n = document.createElement("div"); n.className = "t-dim"; n.textContent = text; out.append(n); };
+          if (res.skipped) { head.className = "t-dim"; head.textContent = S.skipped(res.skipped); }
+          else if (res.denied) { head.className = "t-crit"; head.textContent = S.denied(res.errno || "—", res.message, res.ms); }
           else if (res.expect === "allowed") { head.className = "t-ok"; head.textContent = S.allowed(res.ms); }
           else { head.className = "t-warn"; head.textContent = `${S.notDenied} ${res.message || ""}`; }
           out.className = "result";
           out.append(head);
+          if (res.denied && !res.by_speculor && !res.repeat) note(S.notSpeculor);
+          if (res.repeat) note(S.repeat);
           for (const ev of res.lines || []) out.append(line(ev));
           poll(false);
         })

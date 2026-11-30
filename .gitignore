@@ -1,3 +1,4 @@
 node_modules/
 public/
 .vercel/
+__pycache__/

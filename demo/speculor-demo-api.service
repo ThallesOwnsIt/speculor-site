@@ -1,0 +1,25 @@
+[Unit]
+Description=speculor demo: public API behind Caddy (demo.speculor.pro)
+After=network-online.target speculor-demo-snap.service
+Wants=network-online.target
+
+[Service]
+User=speculor-demo
+Group=speculor-demo
+SupplementaryGroups=systemd-journal
+ExecStart=/opt/speculor-demo/api.py
+Restart=always
+RestartSec=3
+# Hardening that leaves the probed kernel paths alone. Do not add RestrictAddressFamilies,
+# RestrictNamespaces or a SystemCallFilter here: they would refuse the attempts before
+# speculor sees them, and the demo would show systemd's answer instead of speculor's.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadOnlyPaths=/
+MemoryMax=192M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

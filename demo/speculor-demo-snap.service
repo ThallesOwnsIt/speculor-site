@@ -1,0 +1,17 @@
+[Unit]
+Description=speculor demo: write speculor status for the demo API
+After=speculor.service
+
+[Service]
+ExecStart=/opt/speculor-demo/snap.py
+RuntimeDirectory=speculor-demo
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

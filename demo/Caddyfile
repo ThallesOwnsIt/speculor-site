@@ -1,0 +1,9 @@
+demo.speculor.pro {
+	encode gzip
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8787
+	}
+	handle {
+		redir https://speculor.pro/demo/ 302
+	}
+}
