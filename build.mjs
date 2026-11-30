@@ -18,7 +18,10 @@ import path from "node:path";
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
 const OUT = path.join(ROOT, "public");
 const REPO = "ThallesOwnsIt/Speculor";
-const REF = process.env.SPECULOR_REF || "main";
+// The speculor commit whose ARCHITECTURE files the site shows. Pinned: the build reads the files at this commit
+// straight from raw.githubusercontent.com, with no GitHub API call (unauthenticated calls from shared build machines
+// get rate-limited). SPECULOR_REF=<commit> overrides it.
+const REF = process.env.SPECULOR_REF || "5fe23039a0ff06b641489445f38e93e9aab799af";
 const LANGS = ["en", "pt"];
 const SITE = "https://speculor.pro";
 const DEMO_API = process.env.DEMO_API || "https://demo.speculor.pro/api";
@@ -191,11 +194,8 @@ async function fetchArchitecture() {
     for (const l of LANGS) out[l] = fs.readFileSync(path.join(process.env.SPECULOR_DIR, files[l]), "utf8");
     return { docs: out, commit: "local" };
   }
-  const api = await fetch(`https://api.github.com/repos/${REPO}/commits/${REF}`, {
-    headers: { Accept: "application/vnd.github+json", "User-Agent": "speculor-site-build" },
-  });
-  if (!api.ok) throw new Error(`GitHub API ${api.status} for ${REF}`);
-  const commit = (await api.json()).sha;
+  if (!/^[0-9a-f]{40}$/.test(REF)) throw new Error(`SPECULOR_REF must be a full commit hash, not ${REF}`);
+  const commit = REF;
   for (const l of LANGS) {
     const r = await fetch(`https://raw.githubusercontent.com/${REPO}/${commit}/${files[l]}`);
     if (!r.ok) throw new Error(`${files[l]} at ${commit}: HTTP ${r.status}`);
