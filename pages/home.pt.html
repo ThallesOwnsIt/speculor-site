@@ -133,6 +133,7 @@ PermissionError: [Errno 1] Operation not permitted
     <h3>Uma falha real, numa superfície cortada</h3>
     <p>O CVE-2024-1086 é um use-after-free no nf_tables, o firewall do kernel, que dá root local; a CISA o lista como explorado em ataques reais. Um usuário sem privilégio chega ao nf_tables criando um user namespace. Num kernel 6.1.70 vulnerável, em VM, com a criação de user namespaces aberta e só o corte "por dentro" ligado, o exploit público parou na primeira chamada ao firewall: <code>mnl_socket_open: Operation not permitted</code>.</p>
     <div class="facts"><span>kernel 6.1.70</span><span>VM</span><span>exploit público</span><span>28/11/2026</span></div>
+    <p><a href="/pt/docs/evidence/">A evidência: o log do speculor, a política, o kernel e o exploit, com os hashes →</a></p>
   </div>
   <div class="facts"><span>kernels 5.15 · 6.1 · 6.6 · 6.12 · 7.3</span><span>Ubuntu 22.04 · 24.04 · Debian 12</span><span><a href="https://github.com/ThallesOwnsIt/Speculor/actions/workflows/ci.yml">CI a cada push</a></span></div>
 </section>

@@ -52,6 +52,7 @@ const DOCS = [
   ["contributing", { en: "Contributing", pt: "Contribuir" }],
   ["security", { en: "Security", pt: "Segurança" }],
   ["status", { en: "Status", pt: "Estado" }],
+  ["evidence", { en: "Evidence", pt: "Evidências" }],
 ];
 
 const prefix = (lang) => (lang === "en" ? "" : "/pt");

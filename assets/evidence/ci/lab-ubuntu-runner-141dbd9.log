@@ -1,0 +1,178 @@
+Speculor lab · guard engine
+kernel 7.0.0-1020-azure · active LSMs: lockdown,capability,landlock,yama,apparmor,bpf,ima,evm
+
+PART 1 · every hook at every tier
+
+[socket_create · T1 · lsm/socket_create]
+  load and attach ..................................... PASS
+  self-test: canary reported by the hook .............. PASS
+  audit: AF_ALG allowed and reported .................. PASS
+  identity: executable inode matches .................. PASS
+    kernel ino 4740894 dev 0x801 · stat ino 4740894 dev 0x801
+  deny: AF_ALG refused with EPERM ..................... PASS
+  scope: AF_INET still allowed ........................ PASS
+  scope: rule aimed at another process ignored ........ PASS
+
+[socket_create · T1b · fmod_ret/security_socket_create]
+  load and attach ..................................... PASS
+  self-test: canary reported by the hook .............. PASS
+  audit: AF_ALG allowed and reported .................. PASS
+  identity: executable inode matches .................. PASS
+    kernel ino 4740894 dev 0x801 · stat ino 4740894 dev 0x801
+  deny: AF_ALG refused with EPERM ..................... PASS
+  scope: AF_INET still allowed ........................ PASS
+  scope: rule aimed at another process ignored ........ PASS
+
+[userns_create · T1 · lsm/userns_create]
+  load and attach ..................................... PASS
+  self-test: canary reported by the hook .............. PASS
+  audit: user namespace created and reported .......... PASS
+  deny: user namespace refused with EPERM ............. PASS
+  scope: rule aimed at another process ignored ........ PASS
+
+[userns_create · T1b · fmod_ret/security_create_user_ns]
+  load and attach ..................................... PASS
+  self-test: canary reported by the hook .............. PASS
+  audit: user namespace created and reported .......... PASS
+  deny: user namespace refused with EPERM ............. PASS
+  scope: rule aimed at another process ignored ........ PASS
+
+[kernel_module_request · T1 · lsm/kernel_module_request]
+  load and attach ..................................... PASS
+  self-test: canary reported by the hook .............. PASS
+  audit: request for net-pf-19 reported ............... PASS
+  deny: autoload of tcp_vegas refused ................. PASS
+  scope: rule aimed at another process ignored ........ PASS
+
+[kernel_module_request · T1b · fmod_ret/security_kernel_module_request]
+  load and attach ..................................... PASS
+  self-test: canary reported by the hook .............. PASS
+  audit: request for net-pf-19 reported ............... PASS
+  deny: autoload of tcp_vegas refused ................. PASS
+  scope: rule aimed at another process ignored ........ PASS
+
+[kernel_read_file · T1 · lsm/kernel_read_file]
+  load and attach ..................................... PASS
+  self-test: canary reported by the hook .............. PASS
+  integrity: module file outside the trusted tree refused  PASS
+    finit_module errno 1
+  audit: the same file reported, not refused by the guard  PASS
+    finit_module errno 8
+  shield: load of tcp_vegas blocked ................... PASS
+  shield: module with a long name blocked (simatic_ipc_leds_gpio_apollolake, 32 bytes)  PASS
+    module names seen: ["simatic_ipc_leds_gpio_apollolake"]
+  integrity: tcp_vegas from the module tree loads ..... PASS
+
+[kernel_read_file · T1b · fmod_ret/security_kernel_read_file]
+  load and attach ..................................... PASS
+  self-test: canary reported by the hook .............. PASS
+  integrity: module file outside the trusted tree refused  PASS
+    finit_module errno 1
+  audit: the same file reported, not refused by the guard  PASS
+    finit_module errno 8
+  shield: load of tcp_vegas blocked ................... PASS
+  shield: module with a long name blocked (simatic_ipc_leds_gpio_apollolake, 32 bytes)  PASS
+    module names seen: ["simatic_ipc_leds_gpio_apollolake"]
+  integrity: tcp_vegas from the module tree loads ..... PASS
+
+[bprm_check_security · T1 · lsm/bprm_check_security]
+  load and attach ..................................... PASS
+  self-test: canary reported by the hook .............. PASS
+  executor: untrusted usermode-helper exec refused .... skip
+    changes kernel.modprobe, so only scripts/vm-matrix.sh runs it
+
+[bprm_check_security · T1b · fmod_ret/security_bprm_check]
+  load and attach ..................................... PASS
+  self-test: canary reported by the hook .............. PASS
+  executor: untrusted usermode-helper exec refused .... skip
+    changes kernel.modprobe, so only scripts/vm-matrix.sh runs it
+
+[socket_setsockopt · T1 · lsm/socket_setsockopt]
+  load and attach ..................................... PASS
+  self-test: canary reported by the hook .............. PASS
+  x_tables options refused in a user namespace's network  skip
+    needs a user and network namespace, so scripts/vm-userns.sh runs it
+
+[socket_setsockopt · T1b · fmod_ret/security_socket_setsockopt]
+  load and attach ..................................... PASS
+  self-test: canary reported by the hook .............. PASS
+  x_tables options refused in a user namespace's network  skip
+    needs a user and network namespace, so scripts/vm-userns.sh runs it
+
+[fs_context_parse_param · T1 · lsm/fs_context_parse_param]
+  load and attach ..................................... PASS
+  self-test: canary reported by the hook .............. PASS
+  mount parameters refused for a user namespace's mount  skip
+    needs a user and mount namespace, so scripts/vm-userns.sh runs it
+
+[fs_context_parse_param · T1b · fmod_ret/security_fs_context_parse_param]
+  load and attach ..................................... PASS
+  self-test: canary reported by the hook .............. PASS
+  mount parameters refused for a user namespace's mount  skip
+    needs a user and mount namespace, so scripts/vm-userns.sh runs it
+
+[netlink_send · T1 · lsm/netlink_send]
+  load and attach ..................................... PASS
+  self-test: canary reported by the hook .............. PASS
+  traffic control refused on a user namespace's network  skip
+    needs a user and network namespace, so scripts/vm-userns.sh runs it
+
+[netlink_send · T1b · fmod_ret/security_netlink_send]
+  load and attach ..................................... PASS
+  self-test: canary reported by the hook .............. PASS
+  traffic control refused on a user namespace's network  skip
+    needs a user and network namespace, so scripts/vm-userns.sh runs it
+
+[file_ioctl · T1 · lsm/file_ioctl]
+  load and attach ..................................... PASS
+  self-test: canary reported by the hook .............. PASS
+  setting a terminal's line discipline refused ........ skip
+    scripts/vm-userns.sh runs it, with its allow rules
+
+[file_ioctl · T1b · fmod_ret/security_file_ioctl]
+  load and attach ..................................... PASS
+  self-test: canary reported by the hook .............. PASS
+  setting a terminal's line discipline refused ........ skip
+    scripts/vm-userns.sh runs it, with its allow rules
+
+PART 2 · engine tier selection (canary self-test)
+
+  socket_create          T1    (T1: works)
+  userns_create          T1    (T1: works)
+  kernel_module_request  T1    (T1: works)
+  kernel_read_file       T1    (T1: works)
+  bprm_check_security    T1    (T1: works)
+  socket_setsockopt      T1    (T1: works)
+  fs_context_parse_param T1    (T1: works)
+  netlink_send           T1    (T1: works)
+  file_ioctl             T1    (T1: works)
+  combined guard: socket_create self-test ............. PASS
+  combined guard: userns_create self-test ............. PASS
+  combined guard: kernel_module_request self-test ..... PASS
+  combined guard: kernel_read_file self-test .......... PASS
+  combined guard: bprm_check_security self-test ....... PASS
+  combined guard: socket_setsockopt self-test ......... PASS
+  combined guard: fs_context_parse_param self-test .... PASS
+  combined guard: netlink_send self-test .............. PASS
+  combined guard: file_ioctl self-test ................ PASS
+
+Summary
+  socket_create          T1   works: audits and denies
+  socket_create          T1b  works: audits and denies
+  userns_create          T1   works: audits and denies
+  userns_create          T1b  works: audits and denies
+  kernel_module_request  T1   works: audits and denies
+  kernel_module_request  T1b  works: audits and denies
+  kernel_read_file       T1   works: audits and denies
+  kernel_read_file       T1b  works: audits and denies
+  bprm_check_security    T1   works: audits and denies
+  bprm_check_security    T1b  works: audits and denies
+  socket_setsockopt      T1   works: audits and denies
+  socket_setsockopt      T1b  works: audits and denies
+  fs_context_parse_param T1   works: audits and denies
+  fs_context_parse_param T1b  works: audits and denies
+  netlink_send           T1   works: audits and denies
+  netlink_send           T1b  works: audits and denies
+  file_ioctl             T1   works: audits and denies
+  file_ioctl             T1b  works: audits and denies
+  engine selection: socket_create=T1, userns_create=T1, kernel_module_request=T1, kernel_read_file=T1, bprm_check_security=T1, socket_setsockopt=T1, fs_context_parse_param=T1, netlink_send=T1, file_ioctl=T1
