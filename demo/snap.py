@@ -8,10 +8,12 @@ root, and all it does is run `speculor status --json` and write the result, with
 import json
 import os
 import platform
+import shutil
 import subprocess
 import time
 
 OUT = "/run/speculor-demo/status.json"
+SPECULOR = next((p for p in ("/usr/sbin/speculor", "/usr/local/sbin/speculor") if os.path.exists(p)), None) or shutil.which("speculor") or "speculor"
 
 
 def distro():
@@ -27,7 +29,7 @@ def distro():
 
 def once():
     try:
-        r = subprocess.run(["/usr/bin/speculor", "status", "--json"], capture_output=True, text=True, timeout=10)
+        r = subprocess.run([SPECULOR, "status", "--json"], capture_output=True, text=True, timeout=10)
         status = json.loads(r.stdout) if r.stdout.strip() else {"ok": False, "message": r.stderr.strip()}
     except (subprocess.SubprocessError, ValueError, OSError) as e:
         status = {"ok": False, "message": str(e)}
