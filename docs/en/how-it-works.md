@@ -18,7 +18,7 @@ Learning goes on while the policy is applied. A denial never becomes a candidate
 
 A process makes a system call → the kernel reaches the security hook behind it → speculor's BPF program reads the operation and who is asking (executable, user, service) → if the operation is cut and no allow rule matches, the call fails with `EPERM` → the decision becomes one journal line (repeats are counted in the kernel and reported every 10 seconds).
 
-## The hooks
+## The hooks in this version
 
 | Hook | What it cuts |
 |---|---|
@@ -32,7 +32,7 @@ A process makes a system call → the kernel reaches the security hook behind it
 | `netlink_send` | Traffic control configuration from inside a user namespace |
 | `file_ioctl` | Changing a terminal's line discipline |
 
-Everyday surfaces (unix, IPv4, IPv6 and netlink sockets) are never cut.
+Cutting the everyday socket families (unix, IPv4, IPv6, netlink) is outside the scope of this version.
 
 ## Hooks prove they work
 

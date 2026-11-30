@@ -67,7 +67,7 @@ journalctl -u speculor -n 5 --no-pager
 Agora o Python falha com `PermissionError: [Errno 1] Operation not permitted`, e o journal tem a linha `DENY`, com a superfície, o programa e o usuário. Tudo o que a VM usou enquanto aprendia continua funcionando:
 
 ```sh
-curl -sI https://speculor.pro | head -1      # sockets IPv4/IPv6: nunca cortados
+curl -sI https://speculor.pro | head -1      # os sockets do dia a dia continuam funcionando
 sudo speculor status                         # mode: enforcing
 ```
 

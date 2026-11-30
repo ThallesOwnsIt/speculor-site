@@ -3,7 +3,10 @@
   <span class="label">demo · demo.speculor.pro</span>
   <h1>A real Linux server running speculor.</h1>
   <p class="lede">It learned what this server uses and cut the rest. Try a cut path below: each button makes this server's kernel answer, and you see the answer and the line speculor wrote.</p>
-  <p><span class="badge" data-state-badge>last reading</span> <span class="muted" data-state-time></span></p>
+  <div class="livebox">
+    <p><b>This is a live server, not a recording or a simulation.</b> Each button starts a real program on it, as an unprivileged user. The server's kernel answers, and speculor writes the line you see. Everything below is read from the server every few seconds.</p>
+    <p class="livebox-meta"><span class="badge" data-state-badge>last reading</span> <span data-k="host"></span> <span class="muted" data-state-time></span></p>
+  </div>
   <p class="notice" data-notice hidden></p>
 </section>
 
@@ -14,7 +17,6 @@
     <div class="stat"><span class="label">allow rules</span><b data-k="rules">…</b><span>programs this server uses, by name</span></div>
     <div class="stat"><span class="label">denied</span><b data-k="denied">…</b><span data-k="deniedNote">since the service started</span></div>
   </div>
-  <p class="muted" data-k="host"></p>
 </section>
 
 <section class="wrap section" id="try">
@@ -24,12 +26,11 @@
     <p>Each button runs one fixed attempt on the demo server, as an unprivileged user. Nothing you type reaches the server. One try every 10 seconds per visitor.</p>
   </div>
   <div class="tries" data-tries>
-    <div class="try" data-try="af_alg"><div><h3>Open an AF_ALG socket</h3><p>The kernel's crypto socket family. Rarely used by servers.</p></div><button class="btn" type="button">try</button><div class="result" aria-live="polite"></div></div>
-    <div class="try" data-try="sctp"><div><h3>Open an SCTP socket</h3><p>A transport inside IPv4 that web servers do not use.</p></div><button class="btn" type="button">try</button><div class="result" aria-live="polite"></div></div>
-    <div class="try" data-try="userns_nft"><div><h3>Reach the kernel firewall from a user namespace</h3><p>The path of CVE-2024-1086: a new user namespace, then nf_tables. Where creating the namespace stays open, the cut inside it stops this.</p></div><button class="btn" type="button">try</button><div class="result" aria-live="polite"></div></div>
-    <div class="try" data-try="modload"><div><h3>Make the kernel load a module</h3><p>Asks for a netlink protocol whose module is not loaded.</p></div><button class="btn" type="button">try</button><div class="result" aria-live="polite"></div></div>
-    <div class="try" data-try="ldisc"><div><h3>Change a terminal's line discipline</h3><p>An old path into rarely used kernel code.</p></div><button class="btn" type="button">try</button><div class="result" aria-live="polite"></div></div>
-    <div class="try" data-try="tcp"><div><h3>Control: open a TCP connection</h3><p>Everyday surface. Must keep working.</p></div><button class="btn" type="button">try</button><div class="result" aria-live="polite"></div></div>
+    <div class="try" data-try="af_alg"><div><h3>Open an AF_ALG socket</h3><p>The kernel's crypto socket family. Rarely used by servers.</p><code class="runs">python3 · socket(AF_ALG, SOCK_SEQPACKET)</code></div><button class="btn" type="button">try</button><div class="result" aria-live="polite"></div></div>
+    <div class="try" data-try="sctp"><div><h3>Open an SCTP socket</h3><p>A transport inside IPv4 that web servers do not use.</p><code class="runs">python3 · socket(AF_INET, SOCK_STREAM, IPPROTO_SCTP)</code></div><button class="btn" type="button">try</button><div class="result" aria-live="polite"></div></div>
+    <div class="try" data-try="modload"><div><h3>Make the kernel load a module</h3><p>Asks for a netlink protocol whose module is not loaded.</p><code class="runs">python3 · socket(AF_NETLINK, SOCK_RAW, NETLINK_CRYPTO)</code></div><button class="btn" type="button">try</button><div class="result" aria-live="polite"></div></div>
+    <div class="try" data-try="ldisc"><div><h3>Change a terminal's line discipline</h3><p>An old path into rarely used kernel code.</p><code class="runs">python3 · ioctl(pty, TIOCSETD, N_HDLC)</code></div><button class="btn" type="button">try</button><div class="result" aria-live="polite"></div></div>
+    <div class="try" data-try="tcp"><div><h3>Control: open a TCP connection</h3><p>Everyday surface. Must keep working.</p><code class="runs">python3 · connect(127.0.0.1:8787)</code></div><button class="btn" type="button">try</button><div class="result" aria-live="polite"></div></div>
   </div>
 </section>
 

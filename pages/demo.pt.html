@@ -3,7 +3,10 @@
   <span class="label">demo · demo.speculor.pro</span>
   <h1>Um servidor Linux de verdade rodando o speculor.</h1>
   <p class="lede">Ele aprendeu o que este servidor usa e cortou o resto. Tente um caminho cortado abaixo: cada botão faz o kernel deste servidor responder, e você vê a resposta e a linha que o speculor escreveu.</p>
-  <p><span class="badge" data-state-badge>última leitura</span> <span class="muted" data-state-time></span></p>
+  <div class="livebox">
+    <p><b>Este é um servidor ao vivo, não uma gravação nem uma simulação.</b> Cada botão inicia um programa de verdade nele, como usuário sem privilégio. O kernel do servidor responde, e o speculor escreve a linha que você vê. Tudo abaixo é lido do servidor a cada poucos segundos.</p>
+    <p class="livebox-meta"><span class="badge" data-state-badge>última leitura</span> <span data-k="host"></span> <span class="muted" data-state-time></span></p>
+  </div>
   <p class="notice" data-notice hidden></p>
 </section>
 
@@ -14,7 +17,6 @@
     <div class="stat"><span class="label">regras de permissão</span><b data-k="rules">…</b><span>programas que este servidor usa, pelo nome</span></div>
     <div class="stat"><span class="label">negadas</span><b data-k="denied">…</b><span data-k="deniedNote">desde que o serviço subiu</span></div>
   </div>
-  <p class="muted" data-k="host"></p>
 </section>
 
 <section class="wrap section" id="try">
@@ -24,12 +26,11 @@
     <p>Cada botão faz uma tentativa fixa no servidor de demonstração, como usuário sem privilégio. Nada que você digita chega ao servidor. Uma tentativa a cada 10 segundos por visitante.</p>
   </div>
   <div class="tries" data-tries>
-    <div class="try" data-try="af_alg"><div><h3>Abrir um socket AF_ALG</h3><p>A família de sockets de criptografia do kernel. Servidores quase nunca usam.</p></div><button class="btn" type="button">tentar</button><div class="result" aria-live="polite"></div></div>
-    <div class="try" data-try="sctp"><div><h3>Abrir um socket SCTP</h3><p>Um transporte dentro do IPv4 que servidores web não usam.</p></div><button class="btn" type="button">tentar</button><div class="result" aria-live="polite"></div></div>
-    <div class="try" data-try="userns_nft"><div><h3>Chegar ao firewall do kernel por um user namespace</h3><p>O caminho do CVE-2024-1086: um user namespace novo, depois o nf_tables. Onde criar o namespace fica liberado, o corte por dentro impede isto.</p></div><button class="btn" type="button">tentar</button><div class="result" aria-live="polite"></div></div>
-    <div class="try" data-try="modload"><div><h3>Fazer o kernel carregar um módulo</h3><p>Pede um protocolo netlink cujo módulo não está carregado.</p></div><button class="btn" type="button">tentar</button><div class="result" aria-live="polite"></div></div>
-    <div class="try" data-try="ldisc"><div><h3>Trocar a disciplina de linha de um terminal</h3><p>Um caminho antigo até código do kernel pouco usado.</p></div><button class="btn" type="button">tentar</button><div class="result" aria-live="polite"></div></div>
-    <div class="try" data-try="tcp"><div><h3>Controle: abrir uma conexão TCP</h3><p>Superfície do dia a dia. Tem que continuar funcionando.</p></div><button class="btn" type="button">tentar</button><div class="result" aria-live="polite"></div></div>
+    <div class="try" data-try="af_alg"><div><h3>Abrir um socket AF_ALG</h3><p>A família de sockets de criptografia do kernel. Servidores quase nunca usam.</p><code class="runs">python3 · socket(AF_ALG, SOCK_SEQPACKET)</code></div><button class="btn" type="button">tentar</button><div class="result" aria-live="polite"></div></div>
+    <div class="try" data-try="sctp"><div><h3>Abrir um socket SCTP</h3><p>Um transporte dentro do IPv4 que servidores web não usam.</p><code class="runs">python3 · socket(AF_INET, SOCK_STREAM, IPPROTO_SCTP)</code></div><button class="btn" type="button">tentar</button><div class="result" aria-live="polite"></div></div>
+    <div class="try" data-try="modload"><div><h3>Fazer o kernel carregar um módulo</h3><p>Pede um protocolo netlink cujo módulo não está carregado.</p><code class="runs">python3 · socket(AF_NETLINK, SOCK_RAW, NETLINK_CRYPTO)</code></div><button class="btn" type="button">tentar</button><div class="result" aria-live="polite"></div></div>
+    <div class="try" data-try="ldisc"><div><h3>Trocar a disciplina de linha de um terminal</h3><p>Um caminho antigo até código do kernel pouco usado.</p><code class="runs">python3 · ioctl(pty, TIOCSETD, N_HDLC)</code></div><button class="btn" type="button">tentar</button><div class="result" aria-live="polite"></div></div>
+    <div class="try" data-try="tcp"><div><h3>Controle: abrir uma conexão TCP</h3><p>Superfície do dia a dia. Tem que continuar funcionando.</p><code class="runs">python3 · connect(127.0.0.1:8787)</code></div><button class="btn" type="button">tentar</button><div class="result" aria-live="polite"></div></div>
   </div>
 </section>
 

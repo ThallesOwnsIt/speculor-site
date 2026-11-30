@@ -18,11 +18,19 @@ O que uma janela curta não vê (uma tarefa mensal, uma tarefa rara de administr
 
 ## 2. Escolha o que fica liberado
 
+Primeiro leia o que o aprendizado escreveu. O arquivo abre com avisos: o que a política quebraria e o que uma janela curta pode não ter visto. Depois vêm o corte e as regras de permissão que ele propõe:
+
+```sh
+sudo less /var/lib/speculor/learned.toml
+```
+
+Depois escolha:
+
 ```sh
 sudo speculor review
 ```
 
-Ele mostra o que o aprendizado viu cada programa fazer e o que é cada superfície, com caixas para liberar. Só grava `/etc/speculor/policy.toml` depois de mostrar o que muda (o arquivo antigo fica ao lado), e recarrega o serviço. Leia os avisos no topo do arquivo aprendido: o que a política quebraria e o que uma janela curta pode não ter visto.
+Ele mostra o que o aprendizado viu cada programa fazer e o que é cada superfície, com caixas para liberar. Só grava `/etc/speculor/policy.toml` depois de mostrar o que muda (o arquivo antigo fica ao lado), e recarrega o serviço.
 
 A política também é um arquivo comum. Depois de editar à mão: `sudo speculor policy check /etc/speculor/policy.toml`, depois `sudo systemctl reload speculor`.
 

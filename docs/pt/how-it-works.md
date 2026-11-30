@@ -18,7 +18,7 @@ O aprendizado continua enquanto a política está aplicada. Uma negação nunca 
 
 Um processo faz uma chamada de sistema → o kernel chega ao hook de segurança por trás dela → o programa BPF do speculor lê a operação e quem pede (executável, usuário, serviço) → se a operação está cortada e nenhuma regra de permissão casa, a chamada falha com `EPERM` → a decisão vira uma linha no journal (as repetições são contadas no kernel e informadas a cada 10 segundos).
 
-## Os hooks
+## Os hooks nesta versão
 
 | Hook | O que corta |
 |---|---|
@@ -32,7 +32,7 @@ Um processo faz uma chamada de sistema → o kernel chega ao hook de segurança 
 | `netlink_send` | Configuração de controle de tráfego de dentro de um user namespace |
 | `file_ioctl` | Trocar a disciplina de linha de um terminal |
 
-Superfícies do dia a dia (sockets unix, IPv4, IPv6 e netlink) nunca são cortadas.
+Cortar as famílias de socket do dia a dia (unix, IPv4, IPv6, netlink) está fora do escopo da versão atual.
 
 ## Os hooks provam que funcionam
 

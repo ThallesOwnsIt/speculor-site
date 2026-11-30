@@ -17,6 +17,5 @@ Uma parte só aparece como funcionando quando um teste a exercita num kernel rea
 | `speculor posture`: relatório de exposição do host | Funciona, só leitura | CI a cada push |
 | `speculor report` | Funciona | Testes do pacote |
 | Pacote (.deb) | Funciona | `vm-deb-test.sh` no Ubuntu 22.04, Ubuntu 24.04 e Debian 12 (132 checagens) |
-| Servidor de frota | Não começou | |
 
 Os scripts estão no [repositório](https://github.com/ThallesOwnsIt/Speculor/tree/main/scripts).

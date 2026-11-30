@@ -7,6 +7,7 @@
     en: {
       snapshot: "last reading", live: "live", example: "example data", down: "offline",
       at: (t) => `as of ${t}`,
+      readAgo: (s) => (s < 60 ? `read ${s} s ago` : s < 3600 ? `read ${Math.round(s / 60)} min ago` : `read ${Math.round(s / 3600)} h ago`),
       connecting: "Connecting to the demo server…",
       slow: (ago) => `The demo server is slow to answer. Showing the last reading${ago ? ` (${ago})` : ""}.`,
       downMsg: "The live server is unreachable right now. What you see is the last reading, not live. The same attempts run in the run-it-yourself guide, and every hook's deny test runs in CI on every push.",
@@ -32,6 +33,7 @@
     pt: {
       snapshot: "última leitura", live: "ao vivo", example: "dados de exemplo", down: "fora do ar",
       at: (t) => `de ${t}`,
+      readAgo: (s) => (s < 60 ? `lido há ${s} s` : s < 3600 ? `lido há ${Math.round(s / 60)} min` : `lido há ${Math.round(s / 3600)} h`),
       connecting: "Conectando ao servidor de demonstração…",
       slow: (ago) => `O servidor de demonstração está demorando. Mostrando a última leitura${ago ? ` (${ago})` : ""}.`,
       downMsg: "O servidor ao vivo não responde agora. O que aparece é a última leitura, não o ao vivo. As mesmas tentativas rodam no guia para rodar você mesmo, e o teste de negação de cada hook roda no CI a cada push.",
@@ -89,7 +91,7 @@
     current = state;
     const st = state.status || {};
     badge($("[data-state-badge]"), kind);
-    $("[data-state-time]").textContent = state.at ? S.at(state.at.replace("T", " ").replace(/\.\d+/, "")) : "";
+    tick();
     set("mode", S.modes[st.mode] || st.mode || "?");
     set("modeNote", S.modeNotes[st.mode] || "");
     const hooks = st.hooks || [];
@@ -125,6 +127,13 @@
     feed.scrollTop = feed.scrollHeight;
     badge($("[data-feed-state]"), kind);
   }
+
+  function tick() {
+    const el = $("[data-state-time]");
+    if (!current || !current.at || Number.isNaN(Date.parse(current.at))) { el.textContent = ""; return; }
+    el.textContent = S.readAgo(Math.max(0, Math.round((Date.now() - Date.parse(current.at)) / 1000)));
+  }
+  setInterval(tick, 1000);
 
   function fetchJson(url, opts = {}, ms = 10000) {
     const ctl = new AbortController();
@@ -170,7 +179,7 @@
       });
   }
   poll(true);
-  setInterval(() => { if (!document.hidden) poll(false); }, 15000);
+  setInterval(() => { if (!document.hidden) poll(false); }, 10000);
 
   // 3. Tries.
   const tries = [...document.querySelectorAll("[data-try]")];

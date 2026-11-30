@@ -17,9 +17,6 @@ import sys
 
 TIOCSETD = 0x5423
 N_HDLC = 13
-CLONE_NEWUSER = 0x10000000
-CLONE_NEWNET = 0x40000000
-NETLINK_NETFILTER = 12
 
 
 def af_alg():
@@ -29,16 +26,6 @@ def af_alg():
 def sctp():
     socket.socket(socket.AF_INET, socket.SOCK_STREAM, 132).close()
 
-
-def userns_nft():
-    # The path of CVE-2024-1086: a new user namespace with its own network, then nf_tables over netlink.
-    # Where creating user namespaces stays open, the cut inside them is what stops this.
-    try:
-        os.unshare(CLONE_NEWUSER | CLONE_NEWNET)
-    except OSError as e:
-        return {"errno": errno.errorcode.get(e.errno, str(e.errno)), "message": os.strerror(e.errno),
-                "step": "creating the user namespace"}
-    socket.socket(socket.AF_NETLINK, socket.SOCK_RAW, NETLINK_NETFILTER).close()
 
 
 def modload():
@@ -65,7 +52,7 @@ def tcp():
         s.recv(64)
 
 
-PROBES = {"af_alg": af_alg, "sctp": sctp, "userns_nft": userns_nft, "modload": modload, "ldisc": ldisc, "tcp": tcp}
+PROBES = {"af_alg": af_alg, "sctp": sctp, "modload": modload, "ldisc": ldisc, "tcp": tcp}
 
 
 def main():

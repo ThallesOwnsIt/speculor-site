@@ -28,6 +28,7 @@
     <div><span class="label">who</span><h3>Anyone running Linux servers</h3><p>Hosting, SaaS, the machines behind any company's systems.</p></div>
     <div><span class="label">what it costs</span><h3>A window that stays open</h3><p>A kernel fix needs a reboot or a paid live patch. Until then, every flaw the server can reach stays reachable, including in parts of the kernel it never touches.</p></div>
     <div><span class="label">why speculor</span><h3>Cut what is never used</h3><p>It finds those parts and cuts them live. A flaw there can no longer be reached, whether anyone knows about it yet or not.</p></div>
+    <div><span class="label">shields</span><h3>And what it cannot cut</h3><p>When a flaw lands in code the server does use, a signed shield cuts the narrow path to it until the kernel has the fix.</p></div>
   </div>
   <p class="figure"><b data-impact>Measured live on the demo server.</b><span class="muted" data-impact-note><a href="/demo/">See which surfaces it uses and which are cut →</a></span></p>
 </section>
@@ -91,12 +92,12 @@ $ sudo speculor status</pre></div>
 <section class="wrap section" id="cuts">
   <div class="sec-head">
     <span class="label num">03 · what it cuts</span>
-    <h2>Nine kernel security hooks.</h2>
-    <p>Each one proves it works: after attaching, and again every 5 minutes, it runs a harmless canary and must see its own event. On every push, CI does the same on a real Ubuntu kernel.</p>
+    <h2>Where it cuts.</h2>
+    <p>At the kernel's security hooks (LSM). Each hook proves it works: after attaching, and again every 5 minutes, it runs a harmless canary and must see its own event. On every push, CI does the same on a real Ubuntu kernel.</p>
   </div>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Hook</th><th>What it cuts</th></tr></thead>
+      <thead><tr><th>Hooks in this version</th><th>What it cuts</th></tr></thead>
       <tbody>
         <tr><td><code>socket_create</code></td><td>Rare and specialized socket families; the SCTP and DCCP transports; firewall and IPsec configuration from inside a user namespace</td></tr>
         <tr><td><code>userns_create</code></td><td>Creating user namespaces, where the server does not use them</td></tr>
@@ -110,7 +111,7 @@ $ sudo speculor status</pre></div>
       </tbody>
     </table>
   </div>
-  <p class="muted">Everyday surfaces (unix, IPv4, IPv6, netlink sockets) are never cut. Details: <a href="/docs/how-it-works/">how it works</a> · <a href="/docs/architecture/">architecture</a>.</p>
+  <p class="muted">Cutting the everyday socket families (unix, IPv4, IPv6, netlink) is outside the scope of this version. Details: <a href="/docs/how-it-works/">how it works</a> · <a href="/docs/architecture/">architecture</a>.</p>
 </section>
 
 <section class="wrap section" id="proof">
@@ -136,27 +137,9 @@ PermissionError: [Errno 1] Operation not permitted
   <div class="facts"><span>kernels 5.15 · 6.1 · 6.6 · 6.12 · 7.3</span><span>Ubuntu 22.04 · 24.04 · Debian 12</span><span><a href="https://github.com/ThallesOwnsIt/Speculor/actions/workflows/ci.yml">CI on every push</a></span></div>
 </section>
 
-<section class="wrap section" id="video">
-  <div class="sec-head">
-    <span class="label num">05 · video</span>
-    <h2>Three minutes, start to finish.</h2>
-  </div>
-  <div class="video" data-video><p>The walkthrough video goes here. Meanwhile, the <a href="/demo/">live demo</a> shows the same thing on a real server.</p></div>
-</section>
-
-<section class="wrap section" id="not">
-  <div class="sec-head">
-    <span class="label num">06 · what it is not</span>
-    <h2>It shrinks what an attacker can reach.</h2>
-  </div>
-  <div class="not">
-    <p>It does not patch the kernel, and it cannot cut what your server uses. Nothing can promise protection against every unknown flaw. Keep updating your kernel.</p>
-  </div>
-</section>
-
 <section class="wrap section" id="install">
   <div class="sec-head">
-    <span class="label num">07 · install</span>
+    <span class="label num">05 · install</span>
     <h2>Ubuntu 22.04+ or Debian 12+.</h2>
     <p>Download the .deb from the <a href="https://github.com/ThallesOwnsIt/Speculor/releases/latest">latest release</a> and check its signature (<a href="/docs/install/">how</a>). Then:</p>
   </div>

@@ -1,8 +1,8 @@
 # Contribuir
-> Bugs, correções e sugestões passam pelo GitHub. Problemas de segurança vão para security@speculor.pro.
+> Bugs, correções, sugestões e funcionalidades passam pelo GitHub. Problemas de segurança vão para security@speculor.pro.
 
 - **Bugs:** abra uma issue no [repositório do speculor](https://github.com/ThallesOwnsIt/Speculor/issues/new/choose) com o modelo *Bug report*. Se um corte quebrou algo legítimo, copie a linha `DENY`: ela nomeia a superfície e como liberar. O `sudo speculor report` gera um arquivo com o necessário; leia antes de anexar, porque ele cita programas, serviços e usuários do host.
-- **Sugestões:** uma issue com o modelo *Suggestion*: o que você quer fazer, por quê, e o que faz hoje no lugar.
+- **Sugestões e funcionalidades:** uma issue com o modelo *Suggestion or feature*: uma ideia, uma funcionalidade que falta, uma superfície que você acha que deveria ser cortada, ou algo que poderia funcionar melhor. Diga o que você quer fazer, por quê, e o que faz hoje no lugar.
 - **Correções:** um pull request, focado e com testes. Para algo maior que uma correção pequena, abra uma issue antes.
 - **Este site:** abra uma issue no repositório do speculor dizendo qual página.
 

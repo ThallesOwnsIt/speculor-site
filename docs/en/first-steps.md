@@ -18,11 +18,19 @@ What a short window cannot see (a monthly job, a rare admin task) shows up later
 
 ## 2. Choose what stays allowed
 
+First read what learning wrote. The file opens with warnings: what the policy would break, and what a short window may have missed. Then come the cut and the allow rules it proposes:
+
+```sh
+sudo less /var/lib/speculor/learned.toml
+```
+
+Then choose:
+
 ```sh
 sudo speculor review
 ```
 
-It shows what learning saw each program do and what each surface is, with boxes to allow. It writes `/etc/speculor/policy.toml` only after showing what changes (the old file is kept beside it), then reloads the service. Read the warnings at the top of the learned file: what the policy would break, and what a short window may have missed.
+It shows what learning saw each program do and what each surface is, with boxes to allow. It writes `/etc/speculor/policy.toml` only after showing what changes (the old file is kept beside it), then reloads the service.
 
 The policy is a plain file too. After editing it by hand: `sudo speculor policy check /etc/speculor/policy.toml`, then `sudo systemctl reload speculor`.
 

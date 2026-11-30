@@ -1,8 +1,8 @@
 # Contributing
-> Bugs, fixes and suggestions go through GitHub. Security problems go to security@speculor.pro.
+> Bugs, fixes, suggestions and features go through GitHub. Security problems go to security@speculor.pro.
 
 - **Bugs:** open an issue in the [speculor repository](https://github.com/ThallesOwnsIt/Speculor/issues/new/choose) with the *Bug report* template. If a cut broke something legitimate, quote the `DENY` line: it names the surface and how to allow it. `sudo speculor report` writes one file with what is needed; read it before attaching it, since it names programs, services and users of the host.
-- **Suggestions:** an issue with the *Suggestion* template: what you want to do, why, and what you do today instead.
+- **Suggestions and features:** an issue with the *Suggestion or feature* template: an idea, a feature you miss, a surface you think should be cut, or something that could work better. Say what you want to do, why, and what you do today instead.
 - **Fixes:** a pull request, focused and with tests. For anything larger than a small fix, open an issue first.
 - **This website:** open an issue in the speculor repository naming the page.
 

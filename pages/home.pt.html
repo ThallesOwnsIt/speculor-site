@@ -28,6 +28,7 @@
     <div><span class="label">quem</span><h3>Quem mantém servidores Linux</h3><p>Hospedagem, SaaS, as máquinas por trás dos sistemas de qualquer empresa.</p></div>
     <div><span class="label">quanto custa</span><h3>Uma janela que fica aberta</h3><p>A correção do kernel pede reboot ou live patch pago. Até lá, toda falha que o servidor alcança continua alcançável, inclusive em partes do kernel que ele nunca toca.</p></div>
     <div><span class="label">por que o speculor</span><h3>Cortar o que nunca é usado</h3><p>Ele descobre essas partes e as corta ao vivo. Uma falha ali deixa de ser alcançável, seja ela conhecida ou não.</p></div>
+    <div><span class="label">escudos</span><h3>E o que ele não pode cortar</h3><p>Quando uma falha cai em código que o servidor usa, um escudo assinado corta o caminho estreito até ela, até o kernel ter a correção.</p></div>
   </div>
   <p class="figure"><b data-impact>Medido ao vivo no servidor de demonstração.</b><span class="muted" data-impact-note><a href="/pt/demo/">Veja quais superfícies ele usa e quais estão cortadas →</a></span></p>
 </section>
@@ -91,12 +92,12 @@ $ sudo speculor status</pre></div>
 <section class="wrap section" id="cuts">
   <div class="sec-head">
     <span class="label num">03 · o que ele corta</span>
-    <h2>Nove hooks de segurança do kernel.</h2>
-    <p>Cada um prova que funciona: depois de ligar, e de novo a cada 5 minutos, ele executa uma operação canária inofensiva e precisa ver o próprio evento. A cada push, o CI faz o mesmo num kernel Ubuntu real.</p>
+    <h2>Onde ele corta.</h2>
+    <p>Nos hooks de segurança do kernel (LSM). Cada hook prova que funciona: depois de ligar, e de novo a cada 5 minutos, ele executa uma operação canária inofensiva e precisa ver o próprio evento. A cada push, o CI faz o mesmo num kernel Ubuntu real.</p>
   </div>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Hook</th><th>O que corta</th></tr></thead>
+      <thead><tr><th>Hooks nesta versão</th><th>O que corta</th></tr></thead>
       <tbody>
         <tr><td><code>socket_create</code></td><td>Famílias de socket raras e especializadas; os transportes SCTP e DCCP; configuração de firewall e IPsec de dentro de um user namespace</td></tr>
         <tr><td><code>userns_create</code></td><td>Criar user namespaces, onde o servidor não os usa</td></tr>
@@ -110,7 +111,7 @@ $ sudo speculor status</pre></div>
       </tbody>
     </table>
   </div>
-  <p class="muted">Superfícies do dia a dia (sockets unix, IPv4, IPv6, netlink) nunca são cortadas. Detalhes: <a href="/pt/docs/how-it-works/">como funciona</a> · <a href="/pt/docs/architecture/">arquitetura</a>.</p>
+  <p class="muted">Cortar as famílias de socket do dia a dia (unix, IPv4, IPv6, netlink) está fora do escopo da versão atual. Detalhes: <a href="/pt/docs/how-it-works/">como funciona</a> · <a href="/pt/docs/architecture/">arquitetura</a>.</p>
 </section>
 
 <section class="wrap section" id="proof">
@@ -136,27 +137,9 @@ PermissionError: [Errno 1] Operation not permitted
   <div class="facts"><span>kernels 5.15 · 6.1 · 6.6 · 6.12 · 7.3</span><span>Ubuntu 22.04 · 24.04 · Debian 12</span><span><a href="https://github.com/ThallesOwnsIt/Speculor/actions/workflows/ci.yml">CI a cada push</a></span></div>
 </section>
 
-<section class="wrap section" id="video">
-  <div class="sec-head">
-    <span class="label num">05 · vídeo</span>
-    <h2>Três minutos, do começo ao fim.</h2>
-  </div>
-  <div class="video" data-video><p>O vídeo da apresentação entra aqui. Enquanto isso, a <a href="/pt/demo/">demo ao vivo</a> mostra o mesmo num servidor de verdade.</p></div>
-</section>
-
-<section class="wrap section" id="not">
-  <div class="sec-head">
-    <span class="label num">06 · o que ele não é</span>
-    <h2>Ele diminui o que um atacante alcança.</h2>
-  </div>
-  <div class="not">
-    <p>Ele não corrige o kernel e não consegue cortar o que o seu servidor usa. Nada pode prometer proteção contra toda falha desconhecida. Continue atualizando o seu kernel.</p>
-  </div>
-</section>
-
 <section class="wrap section" id="install">
   <div class="sec-head">
-    <span class="label num">07 · instalar</span>
+    <span class="label num">05 · instalar</span>
     <h2>Ubuntu 22.04+ ou Debian 12+.</h2>
     <p>Baixe o .deb da <a href="https://github.com/ThallesOwnsIt/Speculor/releases/latest">versão mais recente</a> e confira a assinatura (<a href="/pt/docs/install/">como</a>). Depois:</p>
   </div>

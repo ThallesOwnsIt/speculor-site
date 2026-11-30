@@ -17,6 +17,5 @@ A part is listed as working only when a test exercises it on a real kernel.
 | `speculor posture`: host exposure report | Working, read-only | CI on every push |
 | `speculor report` | Working | Package tests |
 | Package (.deb) | Working | `vm-deb-test.sh` on Ubuntu 22.04, Ubuntu 24.04 and Debian 12 (132 checks) |
-| Fleet server | Not started | |
 
 The scripts are in the [repository](https://github.com/ThallesOwnsIt/Speculor/tree/main/scripts).
