@@ -33,33 +33,27 @@
     show(flow.dataset.step || "observe");
   }
 
-  // Copy buttons.
+  // Copy buttons: copy the commands of the block in the same section, without the comments.
   for (const btn of document.querySelectorAll("[data-copy]")) {
+    const label = btn.textContent;
     btn.addEventListener("click", async () => {
-      const src = btn.parentElement.querySelector("[data-copy-src]");
+      const src = btn.closest("section").querySelector("[data-copy-src]");
       const text = src.innerText.split("\n").map((l) => l.replace(/\s+#.*$/, "")).join("\n").trim();
-      try { await navigator.clipboard.writeText(text); btn.textContent = lang === "pt" ? "copiado" : "copied"; }
-      catch (_) { btn.textContent = lang === "pt" ? "selecione e copie" : "select and copy"; }
-      setTimeout(() => (btn.textContent = lang === "pt" ? "copiar" : "copy"), 2000);
+      try { await navigator.clipboard.writeText(text); btn.textContent = lang === "pt" ? "Copiado" : "Copied"; }
+      catch (_) { btn.textContent = lang === "pt" ? "Selecione e copie" : "Select and copy"; }
+      setTimeout(() => (btn.textContent = label), 2000);
     });
   }
 
   // Live data from the demo server, when it answers. The demo page has its own script (demo.js).
   window.SPECULOR_API = "https://demo.speculor.pro/api";
   const feed = document.querySelector("[data-live-feed]");
-  const impact = document.querySelector("[data-impact]");
-  if (!feed && !impact) return;
+  if (!feed) return;
   const ctl = new AbortController();
   setTimeout(() => ctl.abort(), 6000);
   fetch(`${window.SPECULOR_API}/state`, { signal: ctl.signal, cache: "no-store" })
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
     .then((s) => {
-      if (impact && s.surfaces && Number.isFinite(s.surfaces.used)) {
-        const u = s.surfaces;
-        impact.textContent = lang === "pt"
-          ? `No servidor de demonstração: ${u.used} de ${u.tracked} superfícies em uso; ${u.cut} cortadas.`
-          : `On the demo server: ${u.used} of ${u.tracked} surfaces in use; ${u.cut} cut.`;
-      }
       const lines = (s.events || []).slice(-4);
       if (feed && lines.length) {
         const pre = feed.querySelector("[data-feed-lines]");
@@ -74,7 +68,7 @@
         const c = document.createElement("span"); c.className = "cursor"; pre.append(c);
         const badge = feed.querySelector("[data-feed-badge]");
         badge.className = "badge live"; badge.textContent = lang === "pt" ? "ao vivo" : "live";
-        const note = feed.querySelector("[data-feed-note]");
+        const note = document.querySelector("[data-feed-note]");
         note.textContent = lang === "pt" ? "Linhas do servidor de demonstração, agora." : "Lines from the demo server, now.";
       }
     })

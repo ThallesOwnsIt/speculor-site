@@ -22,25 +22,25 @@ Um processo faz uma chamada de sistema → o kernel chega ao hook de segurança 
 
 | Hook | O que corta |
 |---|---|
-| `socket_create` | Famílias de socket raras e especializadas; os transportes SCTP e DCCP; configuração de firewall e IPsec de dentro de um user namespace |
+| `socket_create` | Tipos de socket que servidores quase nunca usam (criptografia, TIPC e muitos outros); os protocolos SCTP e DCCP; mudar configuração de firewall ou IPsec de dentro de um user namespace |
 | `userns_create` | Criar user namespaces, onde o host não os usa |
-| `kernel_module_request` | Um programa sem privilégio fazendo o kernel carregar um módulo |
-| `kernel_read_file` | Carregar um módulo que não é de root dentro de `/lib/modules`, ou um que um escudo bloqueia |
-| `bprm_check_security` | O usermode helper do kernel executar um arquivo que não é de root |
-| `socket_setsockopt` | iptables de dentro de um user namespace; kTLS, ESP sobre TCP e SMC para programas que não os usam |
-| `fs_context_parse_param` | Montagens de dentro de um user namespace: sistemas de arquivos só do host, cgroup v1, overlay sem uso |
-| `netlink_send` | Configuração de controle de tráfego de dentro de um user namespace |
-| `file_ioctl` | Trocar a disciplina de linha de um terminal |
+| `kernel_module_request` | Um programa sem privilégio fazendo o kernel carregar um módulo por ele |
+| `kernel_read_file` | Carregar um módulo do kernel de um arquivo que não é do root, fora de `/lib/modules`, ou um que um escudo bloqueia |
+| `bprm_check_security` | O kernel iniciar um programa auxiliar (como o modprobe) de um arquivo que não é do root |
+| `socket_setsockopt` | Regras de iptables criadas de dentro de um user namespace; TLS e outros complementos dentro do TCP do kernel, para programas que não os usam |
+| `fs_context_parse_param` | Montar sistemas de arquivos de dentro de um user namespace, de tipos que o servidor não monta assim |
+| `netlink_send` | Mudar regras de tráfego de rede (tc) de dentro de um user namespace |
+| `file_ioctl` | Transformar um terminal num link de rede (PPP, SLIP, HDLC e outros) |
 
-Cortar as famílias de socket do dia a dia (unix, IPv4, IPv6, netlink) está fora do escopo da versão atual.
+Um user namespace é uma caixa de areia em que um usuário comum age como root; containers usam, e muitos exploits do kernel também. Cortar os tipos de socket do dia a dia (unix, IPv4, IPv6, netlink) está fora do escopo da versão atual.
 
-## Os hooks provam que funcionam
+## Cada checagem se testa
 
-Cada hook tem duas implementações BPF: **T1**, um programa BPF LSM (precisa de `bpf` na lista de LSMs ativos do kernel, o que pode custar um reboot), e **T1b**, um programa `fmod_ret` na função do kernel por trás do mesmo hook (kernel 5.7+ com BTF; sem reboot).
+Um hook é um ponto em que o kernel pergunta "isto é permitido?" antes de fazer algo. O speculor pode se ligar a cada hook de dois jeitos, os dois com BPF: como programa de módulo de segurança (chamado T1 no código; precisa de `bpf` na lista de módulos de segurança ativos do kernel, o que pode custar um reboot), ou na função do kernel por trás do mesmo hook (chamado T1b; sem reboot, em kernels 5.7 ou mais novos).
 
-Ligar não prova nada: onde `bpf` não está ativo, um programa T1 se liga sem erro e nunca roda. Por isso, depois de ligar, cada hook executa uma operação canária inofensiva e precisa ver o próprio evento antes de contar como funcionando, primeiro o T1, depois o T1b. O autoteste se repete a cada 5 minutos, e o `speculor status` mostra o degrau e o último autoteste de cada hook.
+Ligar não prova nada: onde `bpf` não está ativo, um programa T1 se liga sem erro e nunca roda. Por isso, depois de ligar, o speculor faz uma chamada inofensiva que cada checagem precisa pegar; uma checagem que não pega não conta como funcionando, e o outro jeito de ligar é tentado. Esse teste se repete a cada 5 minutos, e o `speculor status` mostra cada checagem e quando ela passou pela última vez.
 
-A cada push, o [CI](https://github.com/ThallesOwnsIt/Speculor/actions/workflows/ci.yml) roda o lab como root num kernel Ubuntu real: cada hook, em cada degrau, precisa passar no autoteste, auditar, negar e ficar no seu escopo. Labs em VM repetem isso nos kernels 5.15, 6.1, 6.6, 6.12 e 7.3.
+A cada push, o [CI](https://github.com/ThallesOwnsIt/Speculor/actions/workflows/ci.yml) roda o lab como root num kernel Ubuntu real: cada checagem, ligada dos dois jeitos, precisa passar no teste, registrar, negar e ficar no seu escopo. Labs em VM repetem isso nos kernels 5.15, 6.1, 6.6, 6.12 e 7.3.
 
 ## Quem uma regra de permissão alcança
 

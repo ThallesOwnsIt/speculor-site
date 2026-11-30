@@ -3,7 +3,7 @@
   <div class="hero-text">
     <h1>speculor learns which parts of the kernel your server uses, and cuts the rest.</h1>
     <p class="tagline">patch when you can, speculor until then.</p>
-    <p class="lede">Live, with no reboot and no kernel module. It watches first, proposes a policy, rehearses it, then cuts, with BPF security hooks that prove they work.</p>
+    <p class="lede">Live, with no reboot and no kernel module. It watches first, proposes a policy, rehearses it, then cuts. Each cut is a small BPF program at one of the kernel's security checks, and each one tests itself every few minutes.</p>
     <div class="actions">
       <a class="btn primary" href="/demo/">See it live</a>
       <a class="btn" href="https://github.com/ThallesOwnsIt/Speculor">GitHub</a>
@@ -11,12 +11,12 @@
   </div>
   <div class="term" data-live-feed>
     <div class="term-top"><span>journalctl -u speculor</span><span class="badge recorded" data-feed-badge>recorded</span></div>
-<pre class="wrap-lines" data-feed-lines><span class="t-dim">2026-11-26T19:17:32Z</span> <span class="t-crit">DENY</span>  socket_create AF_ALG (38)  /usr/bin/python3.14 uid 65534 (nobody) pid 306  [no allow rule]
-<span class="t-dim">2026-11-26T05:06:34Z</span> <span class="t-crit">DENY</span>  socket_create AF_TIPC (30)  /tmp/caso-c-allowlist uid 65534 (nobody) pid 311  [no allow rule]
+<pre class="wrap-lines" data-feed-lines><span class="t-dim">2026-11-26T05:06:34Z</span> <span class="t-crit">DENY</span>  socket_create AF_TIPC (30)  /tmp/caso-c-allowlist uid 65534 (nobody) pid 311  [no allow rule]
+<span class="t-dim">2026-11-26T19:17:32Z</span> <span class="t-crit">DENY</span>  socket_create AF_ALG (38)  /usr/bin/python3.14 uid 65534 (nobody) pid 306  [no allow rule]
 <span class="t-dim">2026-11-28T05:03:03Z</span> <span class="t-crit">DENY</span>  socket_create AF_NETLINK/NETLINK_NETFILTER (16/12) inside a user namespace  /tmp/caso-b-exploit uid 65534 (nobody) pid 488  [cut inside user namespaces, no allow rule]
 <span class="cursor"></span></pre>
-    <div class="term-top"><span data-feed-note>Lines from the lab runs (VMs), 2026-11-26 and 28. Live lines: <a href="/demo/">the demo server</a>.</span></div>
   </div>
+  <p class="caption" data-feed-note>Recorded in lab VMs on 2026-11-26 and 28. When the demo server answers, its live lines replace these.</p>
 </section>
 
 <section class="wrap section" id="why">
@@ -30,7 +30,7 @@
     <div><span class="label">why speculor</span><h3>Cut what is never used</h3><p>It finds those parts and cuts them live. A flaw there can no longer be reached, whether anyone knows about it yet or not.</p></div>
     <div><span class="label">shields</span><h3>And what it cannot cut</h3><p>When a flaw lands in code the server does use, a signed shield cuts the narrow path to it until the kernel has the fix.</p></div>
   </div>
-  <p class="figure"><b data-impact>Measured live on the demo server.</b><span class="muted" data-impact-note><a href="/demo/">See which surfaces it uses and which are cut →</a></span></p>
+  <p class="figure"><b>On the demo server, an Ubuntu 24.04 machine: 5 socket families in use, every other one cut.</b><span class="muted">unix, IPv4, IPv6 and netlink for everyone; packet only for Docker. Measured on 2026-11-30. <a href="/demo/">Try the cuts on that server →</a></span></p>
 </section>
 
 <section class="wrap section" id="how">
@@ -53,7 +53,7 @@
           <h3 class="nojs-title">1 · observe</h3>
           <p>Installed, it only watches. Every program, service and user that touches a surface a cut could reach is recorded. Nothing is denied.</p>
         </div>
-        <div class="term"><div class="term-top"><span>shell</span></div>
+        <div class="term">
 <pre>$ sudo apt install ./speculor_*_amd64.deb
 <span class="t-dim"># the service starts learning; nothing is denied yet</span>
 $ sudo speculor status</pre></div>
@@ -63,7 +63,7 @@ $ sudo speculor status</pre></div>
           <h3 class="nojs-title">2 · propose</h3>
           <p>What it saw becomes a policy: the default cut for this host, and an allow rule for each thing it uses, naming the program and its service or user. You choose in the terminal.</p>
         </div>
-        <div class="term"><div class="term-top"><span>shell</span></div>
+        <div class="term">
 <pre>$ sudo speculor review
 <span class="t-dim"># what it saw, with boxes to allow;</span>
 <span class="t-dim"># shows what changes, writes the policy, reloads</span></pre></div>
@@ -73,7 +73,7 @@ $ sudo speculor status</pre></div>
           <h3 class="nojs-title">3 · rehearse</h3>
           <p>The policy runs without denying. Whatever it would deny is logged as <code>AUDIT</code>, so you see what would break before anything does.</p>
         </div>
-        <div class="term"><div class="term-top"><span>shell</span></div>
+        <div class="term">
 <pre>$ journalctl -u speculor -f
 <span class="t-dim"># AUDIT lines: what the policy would deny</span></pre></div>
       </div>
@@ -82,7 +82,7 @@ $ sudo speculor status</pre></div>
           <h3 class="nojs-title">4 · apply</h3>
           <p>The cut is live. The call fails with "operation not permitted", and the line says which surface, which program, and how to allow it. Everything else keeps working. Learning goes on.</p>
         </div>
-        <div class="term"><div class="term-top"><span>journal</span></div>
+        <div class="term">
 <pre class="wrap-lines"><span class="t-crit">DENY</span>  socket_create AF_ALG (38)  /usr/bin/python3.14 uid 65534 (nobody) pid 306  [no allow rule]</pre></div>
       </div>
     </div>
@@ -93,25 +93,25 @@ $ sudo speculor status</pre></div>
   <div class="sec-head">
     <span class="label num">03 · what it cuts</span>
     <h2>Where it cuts.</h2>
-    <p>At the kernel's security hooks (LSM). Each hook proves it works: after attaching, and again every 5 minutes, it runs a harmless canary and must see its own event. On every push, CI does the same on a real Ubuntu kernel.</p>
+    <p>At the kernel's security hooks (LSM): the points where the kernel asks "is this allowed?" before it does something. Every check tests itself when it starts and again every 5 minutes, with a harmless call it must catch. On every push, CI tests each one on a real Ubuntu kernel.</p>
   </div>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Hooks in this version</th><th>What it cuts</th></tr></thead>
       <tbody>
-        <tr><td><code>socket_create</code></td><td>Rare and specialized socket families; the SCTP and DCCP transports; firewall and IPsec configuration from inside a user namespace</td></tr>
+        <tr><td><code>socket_create</code></td><td>Socket types servers rarely use (crypto, TIPC, and many more); the SCTP and DCCP protocols; changing firewall or IPsec settings from inside a user namespace</td></tr>
         <tr><td><code>userns_create</code></td><td>Creating user namespaces, where the server does not use them</td></tr>
-        <tr><td><code>kernel_module_request</code></td><td>An unprivileged program making the kernel load a module</td></tr>
-        <tr><td><code>kernel_read_file</code></td><td>Loading a module that is not root-owned inside <code>/lib/modules</code>, or one a shield blocks</td></tr>
-        <tr><td><code>bprm_check_security</code></td><td>The kernel running, as its usermode helper, a file root does not own</td></tr>
-        <tr><td><code>socket_setsockopt</code></td><td>iptables from inside a user namespace; kTLS, ESP over TCP and SMC for programs that do not use them</td></tr>
-        <tr><td><code>fs_context_parse_param</code></td><td>Mounts from inside a user namespace: host-only filesystems, cgroup v1, unused overlay</td></tr>
-        <tr><td><code>netlink_send</code></td><td>Traffic control configuration from inside a user namespace</td></tr>
-        <tr><td><code>file_ioctl</code></td><td>Changing a terminal's line discipline</td></tr>
+        <tr><td><code>kernel_module_request</code></td><td>A program without privileges making the kernel load a module for it</td></tr>
+        <tr><td><code>kernel_read_file</code></td><td>Loading a kernel module from a file root does not own, outside <code>/lib/modules</code>, or one a shield blocks</td></tr>
+        <tr><td><code>bprm_check_security</code></td><td>The kernel starting a helper program (such as modprobe) from a file root does not own</td></tr>
+        <tr><td><code>socket_setsockopt</code></td><td>iptables rules set from inside a user namespace; TLS and other add-ons inside the kernel's TCP, for programs that do not use them</td></tr>
+        <tr><td><code>fs_context_parse_param</code></td><td>Mounting filesystems from inside a user namespace, of kinds the server does not mount that way</td></tr>
+        <tr><td><code>netlink_send</code></td><td>Changing network traffic rules (tc) from inside a user namespace</td></tr>
+        <tr><td><code>file_ioctl</code></td><td>Turning a terminal into a network link (PPP, SLIP, HDLC and others)</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="muted">Cutting the everyday socket families (unix, IPv4, IPv6, netlink) is outside the scope of this version. Details: <a href="/docs/how-it-works/">how it works</a> · <a href="/docs/architecture/">architecture</a>.</p>
+  <p class="note">A user namespace is a sandbox in which an ordinary user acts as root. Containers use them, and so do many kernel exploits. Cutting the everyday socket types (unix, IPv4, IPv6, netlink) is outside the scope of this version. Details: <a href="/docs/how-it-works/">how it works</a> · <a href="/docs/architecture/">architecture</a>.</p>
 </section>
 
 <section class="wrap section" id="proof">
@@ -132,10 +132,9 @@ PermissionError: [Errno 1] Operation not permitted
   <div class="case">
     <h3>A real flaw, on a cut surface</h3>
     <p>CVE-2024-1086 is a use-after-free in nf_tables, the kernel's firewall, that gives local root; CISA lists it as exploited in the wild. An unprivileged user reaches nf_tables by creating a user namespace. On a vulnerable 6.1.70 kernel, in a VM, with user namespace creation left open and only the inside cut on, the public exploit stopped at its first firewall call: <code>mnl_socket_open: Operation not permitted</code>.</p>
-    <div class="facts"><span>kernel 6.1.70</span><span>VM</span><span>public exploit</span><span>2026-11-28</span></div>
     <p><a href="/docs/evidence/">The evidence: speculor's log, the policy, the kernel and the exploit, with their hashes →</a></p>
   </div>
-  <div class="facts"><span>kernels 5.15 · 6.1 · 6.6 · 6.12 · 7.3</span><span>Ubuntu 22.04 · 24.04 · Debian 12</span><span><a href="https://github.com/ThallesOwnsIt/Speculor/actions/workflows/ci.yml">CI on every push</a></span></div>
+  <p class="note">Tested on Linux 5.15, 6.1, 6.6, 6.12 and 7.3, and installed from the package on Ubuntu 22.04, Ubuntu 24.04 and Debian 12. The <a href="https://github.com/ThallesOwnsIt/Speculor/actions/workflows/ci.yml">CI</a> runs every check's deny test on each push.</p>
 </section>
 
 <section class="wrap section" id="install">
@@ -144,9 +143,9 @@ PermissionError: [Errno 1] Operation not permitted
     <h2>Ubuntu 22.04+ or Debian 12+.</h2>
     <p>Download the .deb from the <a href="https://github.com/ThallesOwnsIt/Speculor/releases/latest">latest release</a> and check its signature (<a href="/docs/install/">how</a>). Then:</p>
   </div>
-  <div class="term code"><div class="term-top"><span>shell</span></div>
+  <div class="term code">
 <pre data-copy-src>sudo apt install ./speculor_*_amd64.deb    # starts learning; denies nothing
 sudo speculor status
-sudo speculor review                       # later: choose what stays allowed</pre><button class="copy" type="button" data-copy>copy</button></div>
-  <div class="actions"><a class="btn primary" href="/demo/">See it live</a><a class="btn" href="/docs/first-steps/">First steps</a></div>
+sudo speculor review                       # later: choose what stays allowed</pre></div>
+  <div class="actions"><button class="btn" type="button" data-copy>Copy the commands</button><a class="btn primary" href="/demo/">See it live</a><a class="btn" href="/docs/first-steps/">First steps</a></div>
 </section>

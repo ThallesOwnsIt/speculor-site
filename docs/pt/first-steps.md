@@ -91,6 +91,6 @@ Um arquivo de política que não é lido mantém o atual em vigor.
 | `sudo speculor review` | Escolher o que fica liberado; grava a política e recarrega |
 | `sudo systemctl reload speculor` | Aplicar uma política editada |
 | `sudo speculor ctl snapshot` | Gravar agora o que foi aprendido |
-| `sudo speculor ctl canary` | Provar todos os hooks agora (eles também fazem isso a cada 5 minutos) |
+| `sudo speculor ctl canary` | Fazer cada checagem do kernel se testar agora (elas também fazem isso a cada 5 minutos) |
 | `sudo speculor posture` | O que um atacante alcança neste host (só leitura) |
 | `sudo speculor report` | Um arquivo com o necessário para investigar um problema; nada é enviado |

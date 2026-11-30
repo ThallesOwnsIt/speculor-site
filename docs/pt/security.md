@@ -7,7 +7,7 @@ Inclua o que você encontrou e o que um atacante ganha, os passos ou uma prova d
 
 ## O que conta
 
-- Uma operação que a política corta e que mesmo assim funciona, num kernel e degrau que o `speculor status` informa como funcionando.
+- Uma operação que a política corta e que mesmo assim funciona, enquanto o `speculor status` informa aquela checagem como funcionando.
 - Fazer um hook parecer funcionando sem estar.
 - Aceitar um feed, escudo ou troca de raiz sem assinatura válida; retrocesso de versão; congelamento.
 - Escalada de privilégio ou mudança de política pelo daemon, pelo socket de controle, pelos arquivos dele ou pelos scripts do pacote.

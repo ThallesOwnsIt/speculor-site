@@ -7,8 +7,16 @@
   "trailingSlash": true,
   "headers": [
     {
+      "source": "/assets/evidence/(.*)",
+      "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }]
+    },
+    {
       "source": "/(.*)",
       "headers": [
+    {
+      "source": "/assets/evidence/(.*)",
+      "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }]
+    },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
       ]

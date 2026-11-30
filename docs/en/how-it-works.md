@@ -22,25 +22,25 @@ A process makes a system call → the kernel reaches the security hook behind it
 
 | Hook | What it cuts |
 |---|---|
-| `socket_create` | Rare and specialized socket families; the SCTP and DCCP transports; firewall and IPsec configuration from inside a user namespace |
+| `socket_create` | Socket types servers rarely use (crypto, TIPC, and many more); the SCTP and DCCP protocols; changing firewall or IPsec settings from inside a user namespace |
 | `userns_create` | Creating user namespaces, where the host does not use them |
-| `kernel_module_request` | An unprivileged program making the kernel load a module |
-| `kernel_read_file` | Loading a module that is not root-owned inside `/lib/modules`, or one a shield blocks |
-| `bprm_check_security` | The kernel's usermode helper running a file root does not own |
-| `socket_setsockopt` | iptables from inside a user namespace; kTLS, ESP over TCP and SMC for programs that do not use them |
-| `fs_context_parse_param` | Mounts from inside a user namespace: host-only filesystems, cgroup v1, unused overlay |
-| `netlink_send` | Traffic control configuration from inside a user namespace |
-| `file_ioctl` | Changing a terminal's line discipline |
+| `kernel_module_request` | A program without privileges making the kernel load a module for it |
+| `kernel_read_file` | Loading a kernel module from a file root does not own, outside `/lib/modules`, or one a shield blocks |
+| `bprm_check_security` | The kernel starting a helper program (such as modprobe) from a file root does not own |
+| `socket_setsockopt` | iptables rules set from inside a user namespace; TLS and other add-ons inside the kernel's TCP, for programs that do not use them |
+| `fs_context_parse_param` | Mounting filesystems from inside a user namespace, of kinds the server does not mount that way |
+| `netlink_send` | Changing network traffic rules (tc) from inside a user namespace |
+| `file_ioctl` | Turning a terminal into a network link (PPP, SLIP, HDLC and others) |
 
-Cutting the everyday socket families (unix, IPv4, IPv6, netlink) is outside the scope of this version.
+A user namespace is a sandbox in which an ordinary user acts as root; containers use them, and so do many kernel exploits. Cutting the everyday socket types (unix, IPv4, IPv6, netlink) is outside the scope of this version.
 
-## Hooks prove they work
+## Each check tests itself
 
-Each hook has two BPF implementations: **T1**, a BPF LSM program (needs `bpf` in the kernel's active LSM list, which can take one reboot to add), and **T1b**, an `fmod_ret` program on the kernel function behind the same hook (kernel 5.7+ with BTF; no reboot).
+A hook is a point where the kernel asks "is this allowed?" before it does something. speculor can attach to each hook in two ways, both with BPF: as a security module program (called T1 in the code; it needs `bpf` in the kernel's list of active security modules, which can take one reboot to add), or on the kernel function behind the same hook (called T1b; no reboot, on kernels 5.7 and newer).
 
-Attaching proves nothing: where `bpf` is not active, a T1 program attaches without error and never runs. So after attaching, each hook runs a harmless canary operation and must see its own event before it counts as working, T1 first, then T1b. The self-test repeats every 5 minutes, and `speculor status` shows each hook's tier and last self-test.
+Attaching proves nothing: where `bpf` is not active, a T1 program attaches without error and never runs. So after attaching, speculor makes a harmless call that each check must catch; a check that does not catch it does not count as working, and the other way of attaching is tried. This test repeats every 5 minutes, and `speculor status` shows each check and when it last passed.
 
-On every push, the [CI](https://github.com/ThallesOwnsIt/Speculor/actions/workflows/ci.yml) runs the lab as root on a real Ubuntu kernel: every hook, at every tier, must pass its self-test, audit, deny, and stay in its scope. VM labs repeat this on kernels 5.15, 6.1, 6.6, 6.12 and 7.3.
+On every push, the [CI](https://github.com/ThallesOwnsIt/Speculor/actions/workflows/ci.yml) runs the lab as root on a real Ubuntu kernel: every check, attached both ways, must pass its test, log, deny, and stay in its scope. VM labs repeat this on kernels 5.15, 6.1, 6.6, 6.12 and 7.3.
 
 ## Who an allow rule matches
 

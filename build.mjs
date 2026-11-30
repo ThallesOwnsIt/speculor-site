@@ -11,6 +11,7 @@
 //
 // SPECULOR_DIR=<path> reads the architecture files from a local checkout instead (offline builds, tests).
 import { marked } from "marked";
+import { flowSvg } from "./diagram.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -115,50 +116,6 @@ ${body}
 </body>
 </html>
 `;
-}
-
-// The "how it works" diagram: one drawing, four states. CSS shows the state of the step the flow is on
-// (data-step on .flow); without JS it stays on "observe" and every step's text is shown below it.
-function flowSvg(lang) {
-  const L = {
-    en: { user: "user space", kernel: "kernel", daemon: "speculor daemon", progs: "programs", progsSub: "nginx · postgres · cron",
-      hook: "security hook", hookSub: "(LSM)", bpf: "speculor BPF", bpfSub: "T1 or T1b", maps: "cuts + allow rules", mapsSub: "kernel maps",
-      journal: "journal", learn: "learning", learnSub: "who uses what", policy: "policy", policySub: "/etc/speculor",
-      syscall: "syscall", events: "events", proposes: "proposes", rules: "rules", checks: "checks", allowed: "allowed, logged", title: "How a decision flows through speculor" },
-    pt: { user: "espaço de usuário", kernel: "kernel", daemon: "daemon do speculor", progs: "programas", progsSub: "nginx · postgres · cron",
-      hook: "hook de segurança", hookSub: "(LSM)", bpf: "speculor BPF", bpfSub: "T1 ou T1b", maps: "cortes + regras", mapsSub: "mapas do kernel",
-      journal: "journal", learn: "aprendizado", learnSub: "quem usa o quê", policy: "política", policySub: "/etc/speculor",
-      syscall: "syscall", events: "eventos", proposes: "propõe", rules: "regras", checks: "consulta", allowed: "permitido, registrado", title: "Como uma decisão passa pelo speculor" },
-  }[lang];
-  const box = (x, y, w, h, main, sub, cls) =>
-    `<g class="g ${cls}"><rect class="box" x="${x}" y="${y}" width="${w}" height="${h}"/><text class="t" x="${x + w / 2}" y="${y + (sub ? 21 : 29)}" text-anchor="middle">${main}</text>${sub ? `<text class="s" x="${x + w / 2}" y="${y + 38}" text-anchor="middle">${sub}</text>` : ""}</g>`;
-  const head = (x, y, dir) => {
-    const d = { r: `${x},${y} ${x - 7},${y - 4} ${x - 7},${y + 4}`, l: `${x},${y} ${x + 7},${y - 4} ${x + 7},${y + 4}`, d: `${x},${y} ${x - 4},${y - 7} ${x + 4},${y - 7}`, u: `${x},${y} ${x - 4},${y + 7} ${x + 4},${y + 7}` }[dir];
-    return `<polygon class="head" points="${d}"/>`;
-  };
-  const arrow = (d, hx, hy, dir, cls, label, lx, ly, anchor = "start") =>
-    `<g class="g ${cls}"><path class="line" d="${d}"/>${head(hx, hy, dir)}${label ? `<text class="t s2" x="${lx}" y="${ly}" text-anchor="${anchor}">${label}</text>` : ""}</g>`;
-  const all = "on-observe on-propose on-rehearse on-apply";
-  return `<div class="diagram"><svg class="dg" viewBox="0 0 680 290" role="img" aria-label="${L.title}">
-<rect class="region" x="243" y="28" width="194" height="250"/>
-<text class="rl" x="20" y="20">${L.user}</text><text class="rl" x="255" y="20">${L.kernel}</text><text class="rl" x="490" y="20">${L.daemon}</text>
-${box(20, 110, 170, 60, L.progs, L.progsSub, all)}
-${box(255, 40, 170, 50, L.hook, L.hookSub, all)}
-${box(255, 125, 170, 50, L.bpf, L.bpfSub, all)}
-${box(255, 210, 170, 50, L.maps, L.mapsSub, "on-rehearse on-apply")}
-${box(490, 40, 170, 50, L.journal, `<tspan class="only-rehearse">AUDIT</tspan><tspan class="only-apply">DENY</tspan>`, "on-rehearse on-apply")}
-${box(490, 125, 170, 50, L.learn, L.learnSub, "on-observe on-propose")}
-${box(490, 210, 170, 50, L.policy, L.policySub, "on-propose on-rehearse on-apply")}
-${arrow("M190 125 H222 V65 H249", 255, 65, "r", all, L.syscall, 196, 117)}
-${arrow("M340 90 V119", 340, 125, "d", all)}
-${arrow("M425 150 H470 V65 H484", 490, 65, "r", "on-rehearse on-apply", "", 0, 0)}
-${arrow("M425 150 H484", 490, 150, "r", "on-observe", L.events, 432, 143)}
-${arrow("M575 175 V204", 575, 210, "d", "on-propose", L.proposes, 583, 197)}
-${arrow("M490 235 H431", 425, 235, "l", "on-rehearse on-apply", L.rules, 438, 228)}
-${arrow("M340 175 V204", 340, 210, "d", "on-rehearse on-apply", L.checks, 348, 197)}
-<g class="only-apply">${arrow("M255 160 H196", 190, 160, "l", "deny", "EPERM", 200, 186)}</g>
-<g class="only-rehearse">${arrow("M255 160 H196", 190, 160, "l", "allow", L.allowed, 186, 186)}</g>
-</svg></div>`;
 }
 
 function write(rel, html) {
@@ -306,7 +263,9 @@ async function main() {
   // Architecture: the speculor repository's own document, at a known commit.
   const arch = await fetchArchitecture();
   for (const lang of LANGS) {
-    const doc = parseDoc(repoLinks(arch.docs[lang], arch.commit));
+    // The repository's files link to each other's language; the site has its own switch.
+    const md = arch.docs[lang].replace(/^\[(English|Português)\]\(ARCHITECTURE[^)]*\)\s*$/m, "");
+    const doc = parseDoc(repoLinks(md, arch.commit));
     const short = arch.commit.slice(0, 7);
     const src = lang === "en" ? "ARCHITECTURE.md" : "ARCHITECTURE.pt-BR.md";
     const link = arch.commit === "local" ? short : `<a href="https://github.com/${REPO}/blob/${arch.commit}/${src}">${short}</a>`;

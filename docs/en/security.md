@@ -7,7 +7,7 @@ Include what you found and what an attacker gains, the steps or a proof of conce
 
 ## What counts
 
-- An operation the policy cuts that still succeeds, on a kernel and tier `speculor status` reports as working.
+- An operation the policy cuts that still succeeds, while `speculor status` reports that check as working.
 - Making a hook look working when it is not.
 - Accepting a feed, shield or root rotation that is not validly signed; rollback; freeze.
 - Privilege escalation or policy changes through the daemon, its control socket, its files, or the package scripts.

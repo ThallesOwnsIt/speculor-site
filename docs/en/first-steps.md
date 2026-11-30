@@ -91,6 +91,6 @@ A policy file that does not parse leaves the current one in force.
 | `sudo speculor review` | Choose what stays allowed; writes the policy and reloads |
 | `sudo systemctl reload speculor` | Apply an edited policy |
 | `sudo speculor ctl snapshot` | Write what was learned now |
-| `sudo speculor ctl canary` | Prove every hook now (they also do every 5 minutes) |
+| `sudo speculor ctl canary` | Make every kernel check test itself now (they also do every 5 minutes) |
 | `sudo speculor posture` | What an attacker can reach on this host (read-only) |
 | `sudo speculor report` | One file with what is needed to look into a problem; nothing is sent anywhere |

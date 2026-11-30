@@ -32,7 +32,7 @@ sudo apt install ./speculor_*_amd64.deb
 sudo speculor status
 ```
 
-Logo depois da instalação, o serviço está rodando e **só aprende**: o `status` mostra `mode: learning only`, cada hook com seu degrau e último autoteste, e a saúde. Siga para os [primeiros passos](/docs/first-steps/).
+Logo depois da instalação, o serviço está rodando e **só aprende**: o `status` mostra `mode: learning only`, cada checagem do kernel e quando ela se testou pela última vez, e a saúde. Siga para os [primeiros passos](/docs/first-steps/).
 
 ## Remover
 

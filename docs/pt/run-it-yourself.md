@@ -28,7 +28,7 @@ Baixe e confira o pacote como em [instalar](/docs/install/), depois:
 
 ```sh
 sudo apt install ./speculor_*_amd64.deb
-sudo speculor status          # mode: learning only; cada hook com seu degrau e autoteste
+sudo speculor status          # mode: learning only; cada checagem do kernel e o último teste
 ```
 
 ## 3. Deixe aprender alguns minutos, depois proponha

@@ -25,7 +25,22 @@
       skipped: (m) => `Not run: ${m}.`,
       modes: { enforcing: "enforcing", observing: "rehearsing", "learning only": "learning" },
       modeNotes: { enforcing: "cuts are denied", observing: "would-be denials are logged, not denied", "learning only": "watching; nothing denied" },
-      hooksNote: (t) => `tier ${t}`,
+      hooksNote: "each one tests itself every 5 minutes",
+      tested: (ago) => `tested ${ago}`,
+      cutNames: {
+        "socket families": "socket types servers rarely use",
+        "user namespace creation": "creating user namespaces",
+        "sockets inside user namespaces": "firewall and IPsec settings from inside a user namespace",
+        "mounts inside user namespaces": "mounting filesystems from inside a user namespace",
+        "x_tables configuration inside user namespaces": "iptables rules from inside a user namespace",
+        "transport protocols (SCTP, DCCP)": "the SCTP and DCCP protocols",
+        "TCP upper-layer protocols (kTLS)": "TLS and other add-ons inside the kernel's TCP",
+        "terminal line disciplines": "turning a terminal into a network link",
+        "traffic control configuration inside user namespaces": "network traffic rules from inside a user namespace",
+        "module autoload": "programs without privileges loading kernel modules",
+        "module loads": "loading modules from files root does not own",
+        "usermode-helper execs": "the kernel starting helper programs from files root does not own",
+      },
       host: (h, v) => `${h.distro} · kernel ${h.kernel} · speculor ${v}`,
       noEvents: "No decisions yet.",
       ago: (m) => (m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`),
@@ -51,7 +66,22 @@
       skipped: (m) => `Não rodou: ${m}.`,
       modes: { enforcing: "aplicando", observing: "ensaiando", "learning only": "aprendendo" },
       modeNotes: { enforcing: "os cortes são negados", observing: "o que seria negado é registrado, não negado", "learning only": "observando; nada é negado" },
-      hooksNote: (t) => `degrau ${t}`,
+      hooksNote: "cada uma se testa a cada 5 minutos",
+      tested: (ago) => `testado ${ago}`,
+      cutNames: {
+        "socket families": "tipos de socket que servidores quase nunca usam",
+        "user namespace creation": "criar user namespaces",
+        "sockets inside user namespaces": "configurar firewall e IPsec de dentro de um user namespace",
+        "mounts inside user namespaces": "montar sistemas de arquivos de dentro de um user namespace",
+        "x_tables configuration inside user namespaces": "regras de iptables de dentro de um user namespace",
+        "transport protocols (SCTP, DCCP)": "os protocolos SCTP e DCCP",
+        "TCP upper-layer protocols (kTLS)": "TLS e outros complementos dentro do TCP do kernel",
+        "terminal line disciplines": "transformar um terminal num link de rede",
+        "traffic control configuration inside user namespaces": "regras de tráfego de rede de dentro de um user namespace",
+        "module autoload": "programas sem privilégio carregando módulos do kernel",
+        "module loads": "carregar módulos de arquivos que não são do root",
+        "usermode-helper execs": "o kernel iniciar programas auxiliares de arquivos que não são do root",
+      },
       host: (h, v) => `${h.distro} · kernel ${h.kernel} · speculor ${v}`,
       noEvents: "Nenhuma decisão ainda.",
       ago: (m) => (m < 1 ? "agora" : m < 60 ? `há ${m} min` : `há ${Math.round(m / 60)} h`),
@@ -97,15 +127,14 @@
     const hooks = st.hooks || [];
     const working = hooks.filter((h) => h.working).length;
     set("hooks", hooks.length ? `${working}/${hooks.length}` : "?");
-    const tiers = [...new Set(hooks.filter((h) => h.working).map((h) => h.tier))].join(", ");
-    set("hooksNote", tiers ? S.hooksNote(tiers) : "");
+    set("hooksNote", hooks.length ? S.hooksNote : "");
     set("rules", st.allow_rules ?? "?");
     set("denied", st.decisions ? String(st.decisions.denied) : "?");
     if (state.host) set("host", S.host(state.host, st.version || "?"));
 
     const cuts = $("[data-cuts]");
     cuts.textContent = "";
-    for (const c of st.cuts || []) { const li = document.createElement("li"); li.textContent = c; cuts.append(li); }
+    for (const c of st.cuts || []) { const li = document.createElement("li"); li.textContent = S.cutNames[c] || c; cuts.append(li); }
 
     const hl = $("[data-hooks]");
     hl.textContent = "";
@@ -114,7 +143,7 @@
       const name = document.createElement("span"); name.textContent = h.hook;
       const tag = document.createElement("span");
       tag.className = h.working ? "t-ok" : "t-crit";
-      tag.textContent = `${h.working ? "✓" : "✕"} ${h.tier}${h.last_canary ? " · " + S.ago(minutesSince(h.last_canary)) : ""}`;
+      tag.textContent = `${h.working ? "✓" : "✕"}${h.last_canary ? " " + S.tested(S.ago(minutesSince(h.last_canary))) : ""}`;
       d.append(name, tag);
       hl.append(d);
     }
