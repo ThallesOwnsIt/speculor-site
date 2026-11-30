@@ -1,0 +1,209 @@
+// The live demo page. It never shows an empty screen: it starts from the reading embedded at build time
+// (or example data, labelled as such), then switches to the live server when it answers.
+(() => {
+  const API = "https://demo.speculor.pro/api";
+  const lang = document.body.dataset.lang || "en";
+  const S = {
+    en: {
+      snapshot: "last reading", live: "live", example: "example data", down: "offline",
+      at: (t) => `as of ${t}`,
+      connecting: "Connecting to the demo server…",
+      slow: (ago) => `The demo server is slow to answer. Showing the last reading${ago ? ` (${ago})` : ""}.`,
+      downMsg: "The live server is unreachable right now. What you see is the last reading, not live. The same attempts run in the run-it-yourself guide, and every hook's deny test runs in CI on every push.",
+      exampleMsg: "These are example numbers, shown until the live server answers. They are not measurements.",
+      tryOffline: "The live server is unreachable, so tries are off for now.",
+      running: "running…",
+      denied: (e, m, ms) => `denied by the kernel: ${e} (${m}) · ${ms} ms`,
+      allowed: (ms) => `allowed · ${ms} ms`,
+      notDenied: "Not denied.",
+      limit: (s) => `One try every 10 s per visitor. Ready again in ${s} s.`,
+      failed: "That try didn't run (server error). Every hook's deny test also runs in CI on every push.",
+      modes: { enforcing: "enforcing", observing: "rehearsing", "learning only": "learning" },
+      modeNotes: { enforcing: "cuts are denied", observing: "would-be denials are logged, not denied", "learning only": "watching; nothing denied" },
+      hooksNote: (t) => `tier ${t}`,
+      host: (h, v) => `${h.distro} · kernel ${h.kernel} · speculor ${v}`,
+      noEvents: "No decisions yet.",
+      ago: (m) => (m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`),
+    },
+    pt: {
+      snapshot: "última leitura", live: "ao vivo", example: "dados de exemplo", down: "fora do ar",
+      at: (t) => `de ${t}`,
+      connecting: "Conectando ao servidor de demonstração…",
+      slow: (ago) => `O servidor de demonstração está demorando. Mostrando a última leitura${ago ? ` (${ago})` : ""}.`,
+      downMsg: "O servidor ao vivo não responde agora. O que aparece é a última leitura, não o ao vivo. As mesmas tentativas rodam no guia para rodar você mesmo, e o teste de negação de cada hook roda no CI a cada push.",
+      exampleMsg: "Estes são números de exemplo, mostrados até o servidor ao vivo responder. Não são medições.",
+      tryOffline: "O servidor ao vivo não responde, então as tentativas estão desligadas por enquanto.",
+      running: "rodando…",
+      denied: (e, m, ms) => `negado pelo kernel: ${e} (${m}) · ${ms} ms`,
+      allowed: (ms) => `permitido · ${ms} ms`,
+      notDenied: "Não negado.",
+      limit: (s) => `Uma tentativa a cada 10 s por visitante. Liberado de novo em ${s} s.`,
+      failed: "A tentativa não rodou (erro no servidor). O teste de negação de cada hook também roda no CI a cada push.",
+      modes: { enforcing: "aplicando", observing: "ensaiando", "learning only": "aprendendo" },
+      modeNotes: { enforcing: "os cortes são negados", observing: "o que seria negado é registrado, não negado", "learning only": "observando; nada é negado" },
+      hooksNote: (t) => `degrau ${t}`,
+      host: (h, v) => `${h.distro} · kernel ${h.kernel} · speculor ${v}`,
+      noEvents: "Nenhuma decisão ainda.",
+      ago: (m) => (m < 1 ? "agora" : m < 60 ? `há ${m} min` : `há ${Math.round(m / 60)} h`),
+    },
+  }[lang];
+
+  const $ = (sel) => document.querySelector(sel);
+  const set = (k, v) => { const el = document.querySelector(`[data-k="${k}"]`); if (el) el.textContent = v; };
+  const minutesSince = (iso) => Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+  let current = null;
+  let liveOk = false;
+
+  function badge(el, kind) {
+    el.className = `badge ${kind === "snapshot" ? "recorded" : kind}`;
+    el.textContent = S[kind];
+  }
+
+  function notice(text, bad) {
+    const n = $("[data-notice]");
+    if (!text) { n.hidden = true; return; }
+    n.hidden = false;
+    n.className = `notice${bad ? " bad" : ""}`;
+    n.textContent = text;
+  }
+
+  function line(ev) {
+    const row = document.createElement("div");
+    const t = document.createElement("span"); t.className = "t-dim"; t.textContent = `${ev.at} `;
+    const v = document.createElement("span");
+    v.className = ev.verdict === "DENY" ? "t-crit" : ev.verdict === "AUDIT" ? "t-warn" : "t-ok";
+    v.textContent = ev.verdict;
+    row.append(t, v, document.createTextNode(`  ${ev.text}`));
+    return row;
+  }
+
+  function render(state, kind) {
+    current = state;
+    const st = state.status || {};
+    badge($("[data-state-badge]"), kind);
+    $("[data-state-time]").textContent = state.at ? S.at(state.at.replace("T", " ").replace(/\.\d+/, "")) : "";
+    set("mode", S.modes[st.mode] || st.mode || "?");
+    set("modeNote", S.modeNotes[st.mode] || "");
+    const hooks = st.hooks || [];
+    const working = hooks.filter((h) => h.working).length;
+    set("hooks", hooks.length ? `${working}/${hooks.length}` : "?");
+    const tiers = [...new Set(hooks.filter((h) => h.working).map((h) => h.tier))].join(", ");
+    set("hooksNote", tiers ? S.hooksNote(tiers) : "");
+    set("rules", st.allow_rules ?? "?");
+    set("denied", st.decisions ? String(st.decisions.denied) : "?");
+    if (state.host) set("host", S.host(state.host, st.version || "?"));
+
+    const cuts = $("[data-cuts]");
+    cuts.textContent = "";
+    for (const c of st.cuts || []) { const li = document.createElement("li"); li.textContent = c; cuts.append(li); }
+
+    const hl = $("[data-hooks]");
+    hl.textContent = "";
+    for (const h of hooks) {
+      const d = document.createElement("div");
+      const name = document.createElement("span"); name.textContent = h.hook;
+      const tag = document.createElement("span");
+      tag.className = h.working ? "t-ok" : "t-crit";
+      tag.textContent = `${h.working ? "✓" : "✕"} ${h.tier}${h.last_canary ? " · " + S.ago(minutesSince(h.last_canary)) : ""}`;
+      d.append(name, tag);
+      hl.append(d);
+    }
+
+    const feed = $("[data-feed]");
+    feed.textContent = "";
+    const evs = state.events || [];
+    if (!evs.length) feed.textContent = S.noEvents;
+    for (const ev of evs.slice(-40)) feed.append(line(ev));
+    feed.scrollTop = feed.scrollHeight;
+    badge($("[data-feed-state]"), kind);
+  }
+
+  function fetchJson(url, opts = {}, ms = 10000) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), ms);
+    return fetch(url, { cache: "no-store", ...opts, signal: ctl.signal })
+      .finally(() => clearTimeout(timer))
+      .then(async (r) => ({ status: r.status, headers: r.headers, body: await r.json().catch(() => ({})) }));
+  }
+
+  // 1. The embedded reading (real, from build time) or example data.
+  const embedded = document.getElementById("demo-snapshot");
+  let start = null;
+  try { start = JSON.parse(embedded.textContent); } catch (_) {}
+  if (start) {
+    render(start.state, start.kind);
+    if (start.kind === "example") notice(S.exampleMsg);
+  }
+
+  // 2. The live server.
+  notice(S.connecting);
+  const slowTimer = setTimeout(() => {
+    if (!liveOk) notice(S.slow(start && start.state.at ? S.ago(minutesSince(start.state.at)) : ""));
+  }, 4000);
+
+  function poll(first) {
+    return fetchJson(`${API}/state`)
+      .then((r) => {
+        if (r.status !== 200 || !r.body.status) throw new Error(String(r.status));
+        liveOk = true;
+        clearTimeout(slowTimer);
+        notice("");
+        render(r.body, "live");
+        setTryEnabled(true);
+      })
+      .catch(() => {
+        if (first || liveOk) {
+          liveOk = false;
+          clearTimeout(slowTimer);
+          notice(S.downMsg, true);
+          badge($("[data-state-badge]"), start && start.kind === "example" ? "example" : "down");
+          setTryEnabled(false);
+        }
+      });
+  }
+  poll(true);
+  setInterval(() => { if (!document.hidden) poll(false); }, 15000);
+
+  // 3. Tries.
+  const tries = [...document.querySelectorAll("[data-try]")];
+  function setTryEnabled(on) {
+    for (const t of tries) {
+      const b = t.querySelector("button");
+      b.disabled = !on;
+      b.title = on ? "" : S.tryOffline;
+    }
+  }
+  setTryEnabled(false);
+
+  for (const t of tries) {
+    const btn = t.querySelector("button");
+    const out = t.querySelector(".result");
+    btn.addEventListener("click", () => {
+      btn.disabled = true;
+      out.className = "result t-dim";
+      out.textContent = S.running;
+      fetchJson(`${API}/try/${t.dataset.try}`, { method: "POST" }, 15000)
+        .then((r) => {
+          if (r.status === 429) {
+            const s = Number(r.body.retry_after || r.headers.get("Retry-After") || 10);
+            out.className = "result t-warn";
+            out.textContent = S.limit(s);
+            return;
+          }
+          if (r.status !== 200) throw new Error(String(r.status));
+          const res = r.body;
+          out.textContent = "";
+          const head = document.createElement("div");
+          if (res.denied) { head.className = "t-crit"; head.textContent = S.denied(res.errno, res.message, res.ms); }
+          else if (res.expect === "allowed") { head.className = "t-ok"; head.textContent = S.allowed(res.ms); }
+          else { head.className = "t-warn"; head.textContent = `${S.notDenied} ${res.message || ""}`; }
+          out.className = "result";
+          out.append(head);
+          for (const ev of res.lines || []) out.append(line(ev));
+          poll(false);
+        })
+        .catch(() => { out.className = "result t-warn"; out.textContent = S.failed; })
+        .finally(() => setTimeout(() => { btn.disabled = !liveOk; }, 1000));
+    });
+  }
+})();

@@ -1,0 +1,57 @@
+<!-- title: Live demo · speculor | description: A real Linux server running speculor. Try a cut path and see the kernel's answer. No login. -->
+<section class="wrap demo-head">
+  <span class="label">demo · demo.speculor.pro</span>
+  <h1>A real Linux server running speculor.</h1>
+  <p class="lede">It learned what this server uses and cut the rest. Try a cut path below: each button makes this server's kernel answer, and you see the answer and the line speculor wrote.</p>
+  <p><span class="badge" data-state-badge>last reading</span> <span class="muted" data-state-time></span></p>
+  <p class="notice" data-notice hidden></p>
+</section>
+
+<section class="wrap section">
+  <div class="stats">
+    <div class="stat"><span class="label">mode</span><b data-k="mode">…</b><span data-k="modeNote"></span></div>
+    <div class="stat"><span class="label">hooks proven</span><b data-k="hooks">…</b><span data-k="hooksNote"></span></div>
+    <div class="stat"><span class="label">allow rules</span><b data-k="rules">…</b><span>programs this server uses, by name</span></div>
+    <div class="stat"><span class="label">denied</span><b data-k="denied">…</b><span data-k="deniedNote">since the service started</span></div>
+  </div>
+  <p class="muted" data-k="host"></p>
+</section>
+
+<section class="wrap section" id="try">
+  <div class="sec-head">
+    <span class="label num">try a cut path</span>
+    <h2>Ask the kernel.</h2>
+    <p>Each button runs one fixed attempt on the demo server, as an unprivileged user. Nothing you type reaches the server. One try every 10 seconds per visitor.</p>
+  </div>
+  <div class="tries" data-tries>
+    <div class="try" data-try="af_alg"><div><h3>Open an AF_ALG socket</h3><p>The kernel's crypto socket family. Rarely used by servers.</p></div><button class="btn" type="button">try</button><div class="result" aria-live="polite"></div></div>
+    <div class="try" data-try="sctp"><div><h3>Open an SCTP socket</h3><p>A transport inside IPv4 that web servers do not use.</p></div><button class="btn" type="button">try</button><div class="result" aria-live="polite"></div></div>
+    <div class="try" data-try="userns"><div><h3>Create a user namespace</h3><p>The door to many kernel flaws for unprivileged users.</p></div><button class="btn" type="button">try</button><div class="result" aria-live="polite"></div></div>
+    <div class="try" data-try="modload"><div><h3>Make the kernel load a module</h3><p>Asks for a netlink protocol whose module is not loaded.</p></div><button class="btn" type="button">try</button><div class="result" aria-live="polite"></div></div>
+    <div class="try" data-try="ldisc"><div><h3>Change a terminal's line discipline</h3><p>An old path into rarely used kernel code.</p></div><button class="btn" type="button">try</button><div class="result" aria-live="polite"></div></div>
+    <div class="try" data-try="tcp"><div><h3>Control: open a TCP connection</h3><p>Everyday surface. Must keep working.</p></div><button class="btn" type="button">try</button><div class="result" aria-live="polite"></div></div>
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="row-2">
+    <div class="term">
+      <div class="term-top"><span>journalctl -u speculor · decisions</span><span class="badge" data-feed-state>…</span></div>
+      <pre class="wrap-lines feed" data-feed>…</pre>
+    </div>
+    <div style="display:grid;gap:16px;align-content:start">
+      <div><span class="label">this server's policy cuts</span><ul class="muted" data-cuts style="margin:8px 0 0;padding-left:1.2em"></ul></div>
+      <div><span class="label">hooks, tier and last self-test</span><div class="hooks-list" data-hooks style="margin-top:8px"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="sec-head">
+    <span class="label num">run it yourself</span>
+    <h2>The same cycle, on your machine or in CI.</h2>
+    <p>The <a href="/docs/run-it-yourself/">run-it-yourself guide</a> starts a VM and runs observe → propose → rehearse → apply with these same attempts. The <a href="https://github.com/ThallesOwnsIt/Speculor/actions/workflows/ci.yml">speculor CI</a> runs every hook's deny test on a real kernel on every push.</p>
+  </div>
+</section>
+<!-- demo-snapshot -->
+<script src="/assets/demo.js" defer></script>

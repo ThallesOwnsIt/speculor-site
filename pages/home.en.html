@@ -1,0 +1,168 @@
+<!-- title: speculor · cut the kernel your server does not use | description: speculor learns which parts of the kernel your Linux server actually uses, and cuts the rest. Live, no reboot. -->
+<section class="wrap hero">
+  <div class="hero-text">
+    <h1>speculor learns which parts of the kernel your server uses, and cuts the rest.</h1>
+    <p class="tagline">patch when you can, speculor until then.</p>
+    <p class="lede">Live, with no reboot and no kernel module. It watches first, proposes a policy, rehearses it, then cuts, with BPF security hooks that prove they work.</p>
+    <div class="actions">
+      <a class="btn primary" href="/demo/">See it live</a>
+      <a class="btn" href="https://github.com/ThallesOwnsIt/Speculor">GitHub</a>
+    </div>
+  </div>
+  <div class="term" data-live-feed>
+    <div class="term-top"><span>journalctl -u speculor</span><span class="badge recorded" data-feed-badge>recorded</span></div>
+<pre class="wrap-lines" data-feed-lines><span class="t-dim">2026-11-26T19:17:32Z</span> <span class="t-crit">DENY</span>  socket_create AF_ALG (38)  /usr/bin/python3.14 uid 65534 (nobody) pid 306  [no allow rule]
+<span class="t-dim">2026-11-26T05:06:34Z</span> <span class="t-crit">DENY</span>  socket_create AF_TIPC (30)  /tmp/caso-c-allowlist uid 65534 (nobody) pid 311  [no allow rule]
+<span class="t-dim">2026-11-28T05:03:03Z</span> <span class="t-crit">DENY</span>  socket_create AF_NETLINK/NETLINK_NETFILTER (16/12) inside a user namespace  /tmp/caso-b-exploit uid 65534 (nobody) pid 488  [cut inside user namespaces, no allow rule]
+<span class="cursor"></span></pre>
+    <div class="term-top"><span data-feed-note>Lines from the lab runs (VMs), 2026-11-26 and 28. Live lines: <a href="/demo/">the demo server</a>.</span></div>
+  </div>
+</section>
+
+<section class="wrap section" id="why">
+  <div class="sec-head">
+    <span class="label num">01 · the problem</span>
+    <h2>Your server runs kernel code it never uses.</h2>
+  </div>
+  <div class="why">
+    <div><span class="label">who</span><h3>Anyone running Linux servers</h3><p>Hosting, SaaS, the machines behind any company's systems.</p></div>
+    <div><span class="label">what it costs</span><h3>A window that stays open</h3><p>A kernel fix needs a reboot or a paid live patch. Until then, every flaw the server can reach stays reachable, including in parts of the kernel it never touches.</p></div>
+    <div><span class="label">why speculor</span><h3>Cut what is never used</h3><p>It finds those parts and cuts them live. A flaw there can no longer be reached, whether anyone knows about it yet or not.</p></div>
+  </div>
+  <p class="figure"><b data-impact>Measured live on the demo server.</b><span class="muted" data-impact-note><a href="/demo/">See which surfaces it uses and which are cut →</a></span></p>
+</section>
+
+<section class="wrap section" id="how">
+  <div class="sec-head">
+    <span class="label num">02 · how it works</span>
+    <h2>Observe, propose, rehearse, apply.</h2>
+    <p>Nothing is denied until you have seen what would be.</p>
+  </div>
+  <div class="flow" data-flow data-step="observe">
+    <div class="steps" role="tablist" aria-label="Steps">
+      <button class="step-btn" role="tab" id="t-observe" aria-controls="p-observe" aria-selected="true" data-step-btn="observe"><span class="label">1</span><b>observe</b></button>
+      <button class="step-btn" role="tab" id="t-propose" aria-controls="p-propose" aria-selected="false" data-step-btn="propose"><span class="label">2</span><b>propose</b></button>
+      <button class="step-btn" role="tab" id="t-rehearse" aria-controls="p-rehearse" aria-selected="false" data-step-btn="rehearse"><span class="label">3</span><b>rehearse</b></button>
+      <button class="step-btn" role="tab" id="t-apply" aria-controls="p-apply" aria-selected="false" data-step-btn="apply"><span class="label">4</span><b>apply</b></button>
+    </div>
+    <div class="panel-wrap">
+      <!-- flow-diagram -->
+      <div class="panel" role="tabpanel" id="p-observe" aria-labelledby="t-observe" data-panel="observe">
+        <div class="panel-text">
+          <h3 class="nojs-title">1 · observe</h3>
+          <p>Installed, it only watches. Every program, service and user that touches a surface a cut could reach is recorded. Nothing is denied.</p>
+        </div>
+        <div class="term"><div class="term-top"><span>shell</span></div>
+<pre>$ sudo apt install ./speculor_*_amd64.deb
+<span class="t-dim"># the service starts learning; nothing is denied yet</span>
+$ sudo speculor status</pre></div>
+      </div>
+      <div class="panel" role="tabpanel" id="p-propose" aria-labelledby="t-propose" data-panel="propose" hidden>
+        <div class="panel-text">
+          <h3 class="nojs-title">2 · propose</h3>
+          <p>What it saw becomes a policy: the default cut for this host, and an allow rule for each thing it uses, naming the program and its service or user. You choose in the terminal.</p>
+        </div>
+        <div class="term"><div class="term-top"><span>shell</span></div>
+<pre>$ sudo speculor review
+<span class="t-dim"># what it saw, with boxes to allow;</span>
+<span class="t-dim"># shows what changes, writes the policy, reloads</span></pre></div>
+      </div>
+      <div class="panel" role="tabpanel" id="p-rehearse" aria-labelledby="t-rehearse" data-panel="rehearse" hidden>
+        <div class="panel-text">
+          <h3 class="nojs-title">3 · rehearse</h3>
+          <p>The policy runs without denying. Whatever it would deny is logged as <code>AUDIT</code>, so you see what would break before anything does.</p>
+        </div>
+        <div class="term"><div class="term-top"><span>shell</span></div>
+<pre>$ journalctl -u speculor -f
+<span class="t-dim"># AUDIT lines: what the policy would deny</span></pre></div>
+      </div>
+      <div class="panel" role="tabpanel" id="p-apply" aria-labelledby="t-apply" data-panel="apply" hidden>
+        <div class="panel-text">
+          <h3 class="nojs-title">4 · apply</h3>
+          <p>The cut is live. The call fails with "operation not permitted", and the line says which surface, which program, and how to allow it. Everything else keeps working. Learning goes on.</p>
+        </div>
+        <div class="term"><div class="term-top"><span>journal</span></div>
+<pre class="wrap-lines"><span class="t-crit">DENY</span>  socket_create AF_ALG (38)  /usr/bin/python3.14 uid 65534 (nobody) pid 306  [no allow rule]</pre></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap section" id="cuts">
+  <div class="sec-head">
+    <span class="label num">03 · what it cuts</span>
+    <h2>Nine kernel security hooks.</h2>
+    <p>Each one proves it works: after attaching, and again every 5 minutes, it runs a harmless canary and must see its own event. On every push, CI does the same on a real Ubuntu kernel.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Hook</th><th>What it cuts</th></tr></thead>
+      <tbody>
+        <tr><td><code>socket_create</code></td><td>Rare and specialized socket families; the SCTP and DCCP transports; firewall and IPsec configuration from inside a user namespace</td></tr>
+        <tr><td><code>userns_create</code></td><td>Creating user namespaces, where the server does not use them</td></tr>
+        <tr><td><code>kernel_module_request</code></td><td>An unprivileged program making the kernel load a module</td></tr>
+        <tr><td><code>kernel_read_file</code></td><td>Loading a module that is not root-owned inside <code>/lib/modules</code>, or one a shield blocks</td></tr>
+        <tr><td><code>bprm_check_security</code></td><td>The kernel running, as its usermode helper, a file root does not own</td></tr>
+        <tr><td><code>socket_setsockopt</code></td><td>iptables from inside a user namespace; kTLS, ESP over TCP and SMC for programs that do not use them</td></tr>
+        <tr><td><code>fs_context_parse_param</code></td><td>Mounts from inside a user namespace: host-only filesystems, cgroup v1, unused overlay</td></tr>
+        <tr><td><code>netlink_send</code></td><td>Traffic control configuration from inside a user namespace</td></tr>
+        <tr><td><code>file_ioctl</code></td><td>Changing a terminal's line discipline</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">Everyday surfaces (unix, IPv4, IPv6, netlink sockets) are never cut. Details: <a href="/docs/how-it-works/">how it works</a> · <a href="/docs/architecture/">architecture</a>.</p>
+</section>
+
+<section class="wrap section" id="proof">
+  <div class="sec-head">
+    <span class="label num">04 · proof</span>
+    <h2>Before and after the cut.</h2>
+  </div>
+  <div class="compare">
+    <div class="term"><div class="term-top"><span>without the cut</span></div>
+<pre class="wrap-lines">$ python3 -c 'import socket; socket.socket(socket.AF_ALG, socket.SOCK_SEQPACKET)'
+$ echo $?
+0</pre></div>
+    <div class="term"><div class="term-top"><span>with the cut</span></div>
+<pre class="wrap-lines">$ python3 -c 'import socket; socket.socket(socket.AF_ALG, socket.SOCK_SEQPACKET)'
+PermissionError: [Errno 1] Operation not permitted
+<span class="t-crit">DENY</span>  socket_create AF_ALG (38)  /usr/bin/python3.14 …  [no allow rule]</pre></div>
+  </div>
+  <div class="case">
+    <h3>A real flaw, on a cut surface</h3>
+    <p>CVE-2024-1086 is a use-after-free in nf_tables, the kernel's firewall, that gives local root; CISA lists it as exploited in the wild. An unprivileged user reaches nf_tables by creating a user namespace. On a vulnerable 6.1.70 kernel, in a VM, with user namespace creation left open and only the inside cut on, the public exploit stopped at its first firewall call: <code>mnl_socket_open: Operation not permitted</code>.</p>
+    <div class="facts"><span>kernel 6.1.70</span><span>VM</span><span>public exploit</span><span>2026-11-28</span></div>
+  </div>
+  <div class="facts"><span>kernels 5.15 · 6.1 · 6.6 · 6.12 · 7.3</span><span>Ubuntu 22.04 · 24.04 · Debian 12</span><span><a href="https://github.com/ThallesOwnsIt/Speculor/actions/workflows/ci.yml">CI on every push</a></span></div>
+</section>
+
+<section class="wrap section" id="video">
+  <div class="sec-head">
+    <span class="label num">05 · video</span>
+    <h2>Three minutes, start to finish.</h2>
+  </div>
+  <div class="video" data-video><p>The walkthrough video goes here. Meanwhile, the <a href="/demo/">live demo</a> shows the same thing on a real server.</p></div>
+</section>
+
+<section class="wrap section" id="not">
+  <div class="sec-head">
+    <span class="label num">06 · what it is not</span>
+    <h2>It shrinks what an attacker can reach.</h2>
+  </div>
+  <div class="not">
+    <p>It does not patch the kernel, and it cannot cut what your server uses. Nothing can promise protection against every unknown flaw. Keep updating your kernel.</p>
+  </div>
+</section>
+
+<section class="wrap section" id="install">
+  <div class="sec-head">
+    <span class="label num">07 · install</span>
+    <h2>Ubuntu 22.04+ or Debian 12+.</h2>
+    <p>Download the .deb from the <a href="https://github.com/ThallesOwnsIt/Speculor/releases/latest">latest release</a> and check its signature (<a href="/docs/install/">how</a>). Then:</p>
+  </div>
+  <div class="term code"><div class="term-top"><span>shell</span></div>
+<pre data-copy-src>sudo apt install ./speculor_*_amd64.deb    # starts learning; denies nothing
+sudo speculor status
+sudo speculor review                       # later: choose what stays allowed</pre><button class="copy" type="button" data-copy>copy</button></div>
+  <div class="actions"><a class="btn primary" href="/demo/">See it live</a><a class="btn" href="/docs/first-steps/">First steps</a></div>
+</section>

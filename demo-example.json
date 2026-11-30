@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-30T21:00:00Z",
+  "host": { "distro": "Ubuntu 24.04", "kernel": "6.8.0-generic", "arch": "x86_64" },
+  "status": {
+    "version": "0.1.0",
+    "mode": "enforcing",
+    "allow_rules": 15,
+    "cuts": ["socket families", "user namespace creation", "sockets inside user namespaces", "mounts inside user namespaces", "transport protocols (SCTP, DCCP)", "TCP upper-layer protocols (kTLS)", "terminal line disciplines", "module autoload", "module loads", "usermode-helper execs"],
+    "hooks": [
+      { "hook": "socket_create", "tier": "T1b", "working": true },
+      { "hook": "userns_create", "tier": "T1b", "working": true },
+      { "hook": "kernel_module_request", "tier": "T1b", "working": true },
+      { "hook": "kernel_read_file", "tier": "T1b", "working": true },
+      { "hook": "bprm_check_security", "tier": "T1b", "working": true },
+      { "hook": "socket_setsockopt", "tier": "T1b", "working": true },
+      { "hook": "fs_context_parse_param", "tier": "T1b", "working": true },
+      { "hook": "netlink_send", "tier": "T1b", "working": true },
+      { "hook": "file_ioctl", "tier": "T1b", "working": true }
+    ],
+    "decisions": { "denied": 3, "allowed_by_rule": 0, "audited": 0, "lost": 0 }
+  },
+  "events": [
+    { "at": "example", "verdict": "DENY", "text": "socket_create AF_ALG (38)  /usr/bin/python3.12 uid 999 (speculor-demo) pid 1234  [no allow rule]" }
+  ]
+}
