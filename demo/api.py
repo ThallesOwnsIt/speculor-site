@@ -20,8 +20,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATUS = os.environ.get("SPECULOR_DEMO_STATUS", "/run/speculor-demo/status.json")
-PROBES = {"af_alg": "denied", "sctp": "denied", "userns": "denied", "modload": "denied", "ldisc": "denied", "tcp": "allowed"}
-HOOKS = {"af_alg": "socket_create", "sctp": "socket_create", "userns": "userns_create", "modload": "kernel_module_request",
+PROBES = {"af_alg": "denied", "sctp": "denied", "userns_nft": "denied", "modload": "denied", "ldisc": "denied", "tcp": "allowed"}
+HOOKS = {"af_alg": "socket_create", "sctp": "socket_create", "userns_nft": "socket_create", "modload": "kernel_module_request",
          "ldisc": "file_ioctl"}
 ORIGINS = {"https://speculor.pro", "https://www.speculor.pro", "http://localhost:8000"}
 PER_IP_SECONDS = 10
