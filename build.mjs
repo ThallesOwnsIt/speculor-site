@@ -21,7 +21,7 @@ const REPO = "ThallesOwnsIt/Speculor";
 // The speculor commit whose ARCHITECTURE files the site shows. Pinned: the build reads the files at this commit
 // straight from raw.githubusercontent.com, with no GitHub API call (unauthenticated calls from shared build machines
 // get rate-limited). SPECULOR_REF=<commit> overrides it.
-const REF = process.env.SPECULOR_REF || "5fe23039a0ff06b641489445f38e93e9aab799af";
+const REF = process.env.SPECULOR_REF || "4c6151f567755b1f0e769b67811ae7df0ebc6c4f";
 const LANGS = ["en", "pt"];
 const SITE = "https://speculor.pro";
 const DEMO_API = process.env.DEMO_API || "https://demo.speculor.pro/api";

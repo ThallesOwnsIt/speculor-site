@@ -20,6 +20,6 @@ It runs a cycle of four steps:
 - [Status](/docs/status/): what works today, and the test behind each part.
 - [Contributing](/docs/contributing/) · [Security](/docs/security/)
 
-## What it is not
+## Scope
 
-It does not patch the kernel, and it cannot cut a surface the server uses. Nothing can promise protection against every unknown flaw. It shrinks what an attacker can reach. Keep updating your kernel.
+speculor reduces the kernel's attack surface to what the server actually uses. For flaws in code the server does use, signed shields cut the narrow path until the kernel has the fix.

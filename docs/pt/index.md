@@ -20,6 +20,6 @@ Ele segue um ciclo de quatro passos:
 - [Estado](/docs/status/): o que funciona hoje, e o teste por trás de cada parte.
 - [Contribuir](/docs/contributing/) · [Segurança](/docs/security/)
 
-## O que ele não é
+## Escopo
 
-Ele não corrige o kernel e não consegue cortar uma superfície que o servidor usa. Nada pode prometer proteção contra toda falha desconhecida. Ele diminui o que um atacante alcança. Continue atualizando o seu kernel.
+O speculor reduz a superfície de ataque do kernel ao que o servidor realmente usa. Para falhas em código que o servidor usa, escudos assinados cortam o caminho estreito até o kernel ter a correção.
