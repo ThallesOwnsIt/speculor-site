@@ -1,16 +1,16 @@
 # Rode você mesmo
-> Teste os cortes numa VM descartável, com o pacote publicado: instalar, aprender, ensaiar, aplicar, e ver o kernel dizer não.
+> Teste os cortes com o pacote publicado, na sua própria máquina ou numa VM: instalar, aprender, ensaiar, aplicar, e ver o kernel dizer não.
 
-Você precisa de uma **VM x86_64 com Ubuntu 24.04** (ou 22.04, ou Debian 12) que possa jogar fora. Qualquer tipo serve: [Lima](https://lima-vm.io), Multipass, uma VM na nuvem. O pacote é só amd64; num Mac com Apple Silicon a VM precisa emular x86_64, o que funciona, mas é lento.
+Você precisa de **Ubuntu 22.04 ou mais novo, ou Debian 12 ou mais novo, em x86_64 (amd64)**, com um kernel que tenha BTF (`ls /sys/kernel/btf/vmlinux`). Pode ser a máquina que você já usa, um servidor ou uma VM. Todo passo tem volta: `sudo systemctl stop speculor` solta todos os cortes na hora, e `sudo apt purge speculor` remove.
 
-Com o Lima, por exemplo:
+**Na sua própria máquina,** dê mais tempo ao aprendizado antes de aplicar, um dia de uso normal, para que o que você usa de vez em quando (sandbox do navegador, Flatpak, containers) ganhe as regras de permissão. **Numa VM,** poucos minutos bastam. Qualquer VM serve ([Lima](https://lima-vm.io), Multipass, uma VM na nuvem); com o Lima, por exemplo:
 
 ```sh
 limactl start --name=speculor template://ubuntu-24.04
 limactl shell speculor
 ```
 
-Tudo a seguir roda dentro da VM.
+Num Mac com Apple Silicon, a VM precisa emular x86_64, o que funciona, mas é lento.
 
 ## 1. O caminho, antes do speculor
 
@@ -33,7 +33,7 @@ sudo speculor status          # mode: learning only; cada checagem do kernel e o
 
 ## 3. Deixe aprender alguns minutos, depois proponha
 
-Deixe a VM quieta por uns dois minutos (reinicie um ou dois serviços, se quiser). Depois grave o que foi aprendido e use como política:
+Use a máquina normalmente por um tempo (poucos minutos numa VM; na sua própria máquina, mais). Depois grave o que foi aprendido e use como política:
 
 ```sh
 sudo speculor ctl snapshot
@@ -75,8 +75,8 @@ Outro caminho cortado para tentar como o seu usuário: um socket SCTP, um transp
 
 ## 6. Limpar
 
-`sudo systemctl stop speculor` solta tudo na hora; `sudo apt purge speculor` remove. Ou apague a VM: `limactl delete -f speculor`.
+`sudo systemctl stop speculor` solta tudo na hora; `sudo apt purge speculor` remove. Numa VM, dá também para simplesmente apagá-la: `limactl delete -f speculor`.
 
-## Sem VM
+## Sem instalar nada
 
 A [demo ao vivo](/demo/) faz as mesmas tentativas num servidor de verdade, e o [CI](https://github.com/ThallesOwnsIt/Speculor/actions/workflows/ci.yml) do speculor roda o teste de negação de cada hook num kernel Ubuntu real a cada push.

@@ -14,7 +14,7 @@ It runs a cycle of four steps:
 
 - [Install](/docs/install/): download, check the signature, install.
 - [First steps](/docs/first-steps/): from learning to enforcing, and what to do when something breaks.
-- [Run it yourself](/docs/run-it-yourself/): try the cuts in a throwaway VM.
+- [Run it yourself](/docs/run-it-yourself/): try the cuts on your own machine or in a VM.
 - [How it works](/docs/how-it-works/): where it cuts, how each cut tests itself, who an allow rule matches.
 - [Architecture](/docs/architecture/): the full design document.
 - [Status](/docs/status/): what works today, and the test behind each part.

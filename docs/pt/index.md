@@ -14,7 +14,7 @@ Ele segue um ciclo de quatro passos:
 
 - [Instalar](/docs/install/): baixar, conferir a assinatura, instalar.
 - [Primeiros passos](/docs/first-steps/): do aprendizado à aplicação, e o que fazer quando algo quebra.
-- [Rode você mesmo](/docs/run-it-yourself/): teste os cortes numa VM descartável.
+- [Rode você mesmo](/docs/run-it-yourself/): teste os cortes na sua própria máquina ou numa VM.
 - [Como funciona](/docs/how-it-works/): onde ele corta, como cada corte se testa, quem uma regra de permissão alcança.
 - [Arquitetura](/docs/architecture/): o documento de arquitetura completo.
 - [Estado](/docs/status/): o que funciona hoje, e o teste por trás de cada parte.
